@@ -166,8 +166,8 @@
       #snow { display: none; }
     }
 
-    /* Continuous (Apple-style) corners: JS applies a superellipse mask + stroke
-       so this looks right in Safari. CSS corner-shape is a bonus in Chrome 139+.
+    /* Continuous corners: JS applies a Figma-style smoothed rounded-rect
+       (corner smoothing 60%) as a mask + stroke, so it looks right in Safari.
        Shadows use drop-shadow so they follow the shape instead of a rectangle. */
     .squircle-ready {
       border-color: transparent;
@@ -987,23 +987,19 @@
 </script>
 
 <script>
-/* Apple-style continuous corners (superellipse / squircle).
-   CSS corner-shape is only in Chrome/Edge and Safari 27.3 beta, not in
-   the Safari Jacob uses on his Mac and iPhone. This paints a superellipse
-   rounded-rect as a mask + 1px stroke so the shape, border and (via
-   drop-shadow) the shadow all follow the corner. Exponent 5 keeps the
-   sides straighter, like a low-key pillar, then eases into the corner. */
+/* Subtle continuous corners, matching Apple's iOS icon / Figma's 60%
+   corner smoothing. A superellipse was too pillar-like, so this uses
+   the figma-squircle path: a cubic Bezier shoulder, a short circular
+   arc, then another cubic, per corner. The curve starts a little
+   earlier than a plain rounded rect, with only a hairline gap at the
+   middle of the corner. CSS corner-shape is not used; Safari on Jacob's
+   Mac and iPhone does not have it yet. The mask + 1px stroke keep the
+   shape, border, and (via drop-shadow) the shadow in sync. Capsules
+   (search, chips, buy) keep circular ends: Figma clamps smoothing when
+   the radius already uses the full half-side budget. */
 (function () {
   var SELECTOR = '.card, .search-box, .chip, a.buy, .tag, .opt-toggle, .opt-toggle button';
-  var STEPS = 14;
-  function exponent(r, w, h) {
-    // Cards use a moderate exponent: still a continuous corner, but gentler
-    // than the first pass. Capsules stay close to a circle so the ends
-    // don't pinch.
-    var short = Math.min(w, h);
-    if (r >= short * 0.42) return 2.7;
-    return 3.75;
-  }
+  var SMOOTHING = 0.6; // Figma's "iOS" / ~60% corner smoothing
 
   function parseRadius(el, w, h) {
     var raw = (window.getComputedStyle(el).getPropertyValue('--squircle-r') || '').trim();
@@ -1012,36 +1008,58 @@
     return Math.max(0, Math.min(r, w / 2, h / 2));
   }
 
-  function pathFor(w, h, r, n, inset) {
-    var left = inset, top = inset, right = w - inset, bottom = h - inset;
-    r = Math.max(0, Math.min(r, (right - left) / 2, (bottom - top) / 2));
+  function n(v) { return Number(v).toFixed(3); }
+
+  function cornerParams(r, smoothing, budget) {
+    var p = (1 + smoothing) * r;
+    if (r > 0) {
+      var maxS = budget / r - 1;
+      smoothing = Math.min(smoothing, maxS);
+    }
+    p = Math.min(p, budget);
+    var arcMeasure = 90 * (1 - smoothing);
+    var arcSectionLength = Math.sin(arcMeasure / 2 * Math.PI / 180) * r * Math.SQRT2;
+    var angleAlpha = (90 - arcMeasure) / 2;
+    var p3ToP4 = r * Math.tan(angleAlpha / 2 * Math.PI / 180);
+    var angleBeta = 45 * smoothing * Math.PI / 180;
+    var c = p3ToP4 * Math.cos(angleBeta);
+    var d = c * Math.tan(angleBeta);
+    var b = (p - arcSectionLength - c - d) / 3;
+    var a = 2 * b;
+    return { a: a, b: b, c: c, d: d, p: p, r: r, arc: arcSectionLength };
+  }
+
+  function pathFor(w, h, r, smoothing, inset) {
+    var left = inset, top = inset;
+    var iw = w - 2 * inset, ih = h - 2 * inset;
+    r = Math.max(0, Math.min(r, iw / 2, ih / 2));
     if (r < 0.5) {
-      return 'M' + left + ' ' + top + 'H' + right + 'V' + bottom + 'H' + left + 'Z';
+      return 'M' + n(left) + ' ' + n(top) + 'H' + n(left + iw) + 'V' + n(top + ih) + 'H' + n(left) + 'Z';
     }
-    var p = 2 / n;
-    function pt(cx, cy, a) {
-      var c = Math.cos(a), s = Math.sin(a);
-      var x = cx + r * (c === 0 ? 0 : (c > 0 ? 1 : -1) * Math.pow(Math.abs(c), p));
-      var y = cy + r * (s === 0 ? 0 : (s > 0 ? 1 : -1) * Math.pow(Math.abs(s), p));
-      return x.toFixed(2) + ' ' + y.toFixed(2);
-    }
-    function arc(cx, cy, a0, a1) {
-      var d = '';
-      for (var i = 1; i <= STEPS; i++) {
-        d += 'L' + pt(cx, cy, a0 + (a1 - a0) * (i / STEPS));
-      }
-      return d;
-    }
-    var d = 'M' + (left + r).toFixed(2) + ' ' + top.toFixed(2);
-    d += 'L' + (right - r).toFixed(2) + ' ' + top.toFixed(2);
-    d += arc(right - r, top + r, -Math.PI / 2, 0);
-    d += 'L' + right.toFixed(2) + ' ' + (bottom - r).toFixed(2);
-    d += arc(right - r, bottom - r, 0, Math.PI / 2);
-    d += 'L' + (left + r).toFixed(2) + ' ' + bottom.toFixed(2);
-    d += arc(left + r, bottom - r, Math.PI / 2, Math.PI);
-    d += 'L' + left.toFixed(2) + ' ' + (top + r).toFixed(2);
-    d += arc(left + r, top + r, Math.PI, Math.PI * 1.5);
-    return d + 'Z';
+    var k = cornerParams(r, smoothing, Math.min(iw, ih) / 2);
+    var a = k.a, b = k.b, c = k.c, d = k.d, p = k.p, arc = k.arc, rr = k.r;
+    var right = left + iw, bottom = top + ih;
+    var dstr = 'M' + n(right - p) + ' ' + n(top);
+    // top-right: cubic, arc, cubic
+    dstr += 'c' + n(a) + ' 0 ' + n(a + b) + ' 0 ' + n(a + b + c) + ' ' + n(d);
+    dstr += 'a' + n(rr) + ' ' + n(rr) + ' 0 0 1 ' + n(arc) + ' ' + n(arc);
+    dstr += 'c' + n(d) + ' ' + n(c) + ' ' + n(d) + ' ' + n(b + c) + ' ' + n(d) + ' ' + n(a + b + c);
+    dstr += 'L' + n(right) + ' ' + n(bottom - p);
+    // bottom-right
+    dstr += 'c0 ' + n(a) + ' 0 ' + n(a + b) + ' ' + n(-d) + ' ' + n(a + b + c);
+    dstr += 'a' + n(rr) + ' ' + n(rr) + ' 0 0 1 ' + n(-arc) + ' ' + n(arc);
+    dstr += 'c' + n(-c) + ' ' + n(d) + ' ' + n(-(b + c)) + ' ' + n(d) + ' ' + n(-(a + b + c)) + ' ' + n(d);
+    dstr += 'L' + n(left + p) + ' ' + n(bottom);
+    // bottom-left
+    dstr += 'c' + n(-a) + ' 0 ' + n(-(a + b)) + ' 0 ' + n(-(a + b + c)) + ' ' + n(-d);
+    dstr += 'a' + n(rr) + ' ' + n(rr) + ' 0 0 1 ' + n(-arc) + ' ' + n(-arc);
+    dstr += 'c' + n(-d) + ' ' + n(-c) + ' ' + n(-d) + ' ' + n(-(b + c)) + ' ' + n(-d) + ' ' + n(-(a + b + c));
+    dstr += 'L' + n(left) + ' ' + n(top + p);
+    // top-left
+    dstr += 'c0 ' + n(-a) + ' 0 ' + n(-(a + b)) + ' ' + n(d) + ' ' + n(-(a + b + c));
+    dstr += 'a' + n(rr) + ' ' + n(rr) + ' 0 0 1 ' + n(arc) + ' ' + n(-arc);
+    dstr += 'c' + n(c) + ' ' + n(-d) + ' ' + n(b + c) + ' ' + n(-d) + ' ' + n(a + b + c) + ' ' + n(-d);
+    return dstr + 'Z';
   }
 
   function svgUri(svg) {
@@ -1069,10 +1087,9 @@
     var sw = Math.max(1, Math.round(w * dpr));
     var sh = Math.max(1, Math.round(h * dpr));
     var rr = r * dpr;
-    var n = exponent(r, w, h);
-    var fill = pathFor(sw, sh, rr, n, 0);
+    var fill = pathFor(sw, sh, rr, SMOOTHING, 0);
     var inset = Math.max(dpr * 0.5, 0.75);
-    var strokePath = pathFor(sw, sh, Math.max(rr - inset, 0), n, inset);
+    var strokePath = pathFor(sw, sh, Math.max(rr - inset, 0), SMOOTHING, inset);
     var mask = "<svg xmlns='http://www.w3.org/2000/svg' width='" + sw + "' height='" + sh + "' viewBox='0 0 " + sw + " " + sh + "' preserveAspectRatio='none'><path fill='#fff' d='" + fill + "'/></svg>";
     var stroke = "<svg xmlns='http://www.w3.org/2000/svg' width='" + sw + "' height='" + sh + "' viewBox='0 0 " + sw + " " + sh + "' preserveAspectRatio='none' fill='none'><path d='" + strokePath + "' stroke='" + strokeColor(el) + "' stroke-width='" + (dpr).toFixed(2) + "'/></svg>";
     var maskUri = svgUri(mask);
