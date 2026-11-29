@@ -47,11 +47,13 @@
     }
     .lede { color: var(--muted); margin: 0 auto; max-width: 34rem; }
     .card {
+      --squircle-r: 24px;
+      position: relative;
       background: linear-gradient(180deg, #21362b, var(--card));
       border: 1px solid var(--line);
-      border-radius: 18px;
+      border-radius: 24px;
       overflow: hidden;
-      box-shadow: 0 18px 50px rgba(0,0,0,0.35);
+      box-shadow: 0 3px 6px rgba(10, 18, 14, 0.16), 0 12px 28px rgba(10, 18, 14, 0.22);
     }
     .shot {
       width: 100%;
@@ -68,6 +70,7 @@
     .price { font-size: 1.4rem; font-weight: 600; color: var(--ink); }
     .stars { color: var(--muted); font-size: 0.9rem; }
     a.buy {
+      --squircle-r: 999px;
       display: inline-block;
       background: var(--red);
       color: #fff;
@@ -77,9 +80,11 @@
       font-family: system-ui, -apple-system, sans-serif;
       font-weight: 600;
       letter-spacing: 0.02em;
-      box-shadow: 0 8px 20px rgba(139, 46, 46, 0.35);
+      box-shadow: 0 2px 8px rgba(70, 22, 22, 0.26);
+      transition: background-color 160ms cubic-bezier(0.23, 1, 0.32, 1), transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
     }
-    a.buy:hover { filter: brightness(1.08); }
+    a.buy:hover { background: #9a3838; }
+    a.buy:active { transform: scale(0.97); }
     .note {
       margin-top: 1.5rem;
       text-align: center;
@@ -87,14 +92,15 @@
       font-size: 0.92rem;
     }
     footer { margin-top: 2rem; text-align: center; color: rgba(183,196,186,0.7); font-size: 0.8rem; }
-    .tag { display:inline-block; font-size:.75rem; font-weight:600; padding:.15rem .55rem; border-radius:999px; background:#eef3ea; color:#2f5d2f; margin-bottom:.4rem; }
-    .opt-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; margin: 0 0 1rem; background: #102018; font-family: system-ui, -apple-system, sans-serif; }
-    .opt-toggle button { background: transparent; color: var(--muted); border: 0; border-radius: 999px; padding: 0.45rem 0.9rem; font: inherit; font-size: 0.85rem; cursor: pointer; }
+    .tag { --squircle-r: 999px; display:inline-block; font-size:.75rem; font-weight:600; padding:.15rem .55rem; border-radius:999px; background:#eef3ea; color:#2f5d2f; margin-bottom:.4rem; }
+    .opt-toggle { --squircle-r: 999px; display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; margin: 0 0 1rem; background: #102018; font-family: system-ui, -apple-system, sans-serif; }
+    .opt-toggle button { --squircle-r: 999px; background: transparent; color: var(--muted); border: 0; border-radius: 999px; padding: 0.45rem 0.9rem; font: inherit; font-size: 0.85rem; cursor: pointer; }
     .opt-toggle button[aria-pressed="true"] { background: var(--gold); color: #102018; font-weight: 600; }
     .opt-toggle button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
     .search-panel { margin: 0 0 1.75rem; }
     .search-box {
+      --squircle-r: 999px;
       width: 100%;
       padding: 0.9rem 1.15rem;
       border-radius: 999px;
@@ -105,9 +111,10 @@
       font-size: 1rem;
     }
     .search-box::placeholder { color: rgba(183,196,186,0.7); }
-    .search-box:focus { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .search-box:focus, .search-box:focus-visible { outline: none; }
     .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.85rem; }
     .chip {
+      --squircle-r: 999px;
       background: #102018;
       color: var(--muted);
       border: 1px solid var(--line);
@@ -117,8 +124,8 @@
       font-size: 0.85rem;
       cursor: pointer;
     }
-    .chip[aria-pressed="true"] { background: var(--gold); color: #102018; font-weight: 600; border-color: var(--gold); }
-    .chip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .chip[aria-pressed="true"] { background: var(--gold); color: #102018; font-weight: 600; border-color: rgba(212, 168, 75, 0.7); }
+    .chip:focus-visible { outline: none; }
     .interests { margin-top: 2.25rem; }
     .section-title {
       font-size: 1.35rem;
@@ -157,6 +164,43 @@
     .wrap { position: relative; z-index: 1; }
     @media (prefers-reduced-motion: reduce) {
       #snow { display: none; }
+    }
+
+    /* Continuous (Apple-style) corners: JS applies a superellipse mask + stroke
+       so this looks right in Safari. CSS corner-shape is a bonus in Chrome 139+.
+       Shadows use drop-shadow so they follow the shape instead of a rectangle. */
+    .squircle-ready {
+      border-color: transparent;
+      box-shadow: none;
+      overflow: visible;
+      filter: drop-shadow(0 2px 3px rgba(10, 18, 14, 0.16)) drop-shadow(0 12px 24px rgba(10, 18, 14, 0.2));
+    }
+    a.buy.squircle-ready {
+      filter: drop-shadow(0 2px 5px rgba(70, 22, 22, 0.28));
+    }
+    .search-box.squircle-ready,
+    .chip.squircle-ready,
+    .tag.squircle-ready,
+    .badge.squircle-ready,
+    .opt-toggle.squircle-ready {
+      filter: none;
+    }
+    .squircle-ready::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      background-image: var(--squircle-stroke);
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+    }
+    .search-box,
+    .chip,
+    a.buy,
+    .tag,
+    .opt-toggle {
+      position: relative;
     }
   </style>
 </head>
@@ -748,6 +792,7 @@
       });
       chipsEl.appendChild(btn);
     });
+    if (window.applySquircles) window.applySquircles();
   }
   function renderInterests() {
     interestsWrap.innerHTML = '';
@@ -777,6 +822,7 @@
         '</div></div>';
       interestsWrap.appendChild(art);
     });
+    if (window.applySquircles) window.applySquircles();
   }
   function applyFilter() {
     var q = searchInput.value;
@@ -936,6 +982,137 @@
       if (reduce.matches) stop();
       else start();
     });
+  }
+})();
+</script>
+
+<script>
+/* Apple-style continuous corners (superellipse / squircle).
+   CSS corner-shape is only in Chrome/Edge and Safari 27.3 beta, not in
+   the Safari Jacob uses on his Mac and iPhone. This paints a superellipse
+   rounded-rect as a mask + 1px stroke so the shape, border and (via
+   drop-shadow) the shadow all follow the corner. Exponent 5 keeps the
+   sides straighter, like a low-key pillar, then eases into the corner. */
+(function () {
+  var SELECTOR = '.card, .search-box, .chip, a.buy, .tag, .opt-toggle, .opt-toggle button';
+  var STEPS = 14;
+  function exponent(r, w, h) {
+    // Cards use a higher exponent so sides stay straighter (the pillar look).
+    // Capsules (radius near half the short side) need a milder curve or the
+    // ends pinch into a bracket shape, especially on stroke-only chips/badges.
+    var short = Math.min(w, h);
+    if (r >= short * 0.42) return 3.3;
+    return 5;
+  }
+
+  function parseRadius(el, w, h) {
+    var raw = (window.getComputedStyle(el).getPropertyValue('--squircle-r') || '').trim();
+    var r = parseFloat(raw);
+    if (!raw || raw === '999px' || !isFinite(r)) r = Math.min(w, h) / 2;
+    return Math.max(0, Math.min(r, w / 2, h / 2));
+  }
+
+  function pathFor(w, h, r, n, inset) {
+    var left = inset, top = inset, right = w - inset, bottom = h - inset;
+    r = Math.max(0, Math.min(r, (right - left) / 2, (bottom - top) / 2));
+    if (r < 0.5) {
+      return 'M' + left + ' ' + top + 'H' + right + 'V' + bottom + 'H' + left + 'Z';
+    }
+    var p = 2 / n;
+    function pt(cx, cy, a) {
+      var c = Math.cos(a), s = Math.sin(a);
+      var x = cx + r * (c === 0 ? 0 : (c > 0 ? 1 : -1) * Math.pow(Math.abs(c), p));
+      var y = cy + r * (s === 0 ? 0 : (s > 0 ? 1 : -1) * Math.pow(Math.abs(s), p));
+      return x.toFixed(2) + ' ' + y.toFixed(2);
+    }
+    function arc(cx, cy, a0, a1) {
+      var d = '';
+      for (var i = 1; i <= STEPS; i++) {
+        d += 'L' + pt(cx, cy, a0 + (a1 - a0) * (i / STEPS));
+      }
+      return d;
+    }
+    var d = 'M' + (left + r).toFixed(2) + ' ' + top.toFixed(2);
+    d += 'L' + (right - r).toFixed(2) + ' ' + top.toFixed(2);
+    d += arc(right - r, top + r, -Math.PI / 2, 0);
+    d += 'L' + right.toFixed(2) + ' ' + (bottom - r).toFixed(2);
+    d += arc(right - r, bottom - r, 0, Math.PI / 2);
+    d += 'L' + (left + r).toFixed(2) + ' ' + bottom.toFixed(2);
+    d += arc(left + r, bottom - r, Math.PI / 2, Math.PI);
+    d += 'L' + left.toFixed(2) + ' ' + (top + r).toFixed(2);
+    d += arc(left + r, top + r, Math.PI, Math.PI * 1.5);
+    return d + 'Z';
+  }
+
+  function svgUri(svg) {
+    return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+  }
+
+  function strokeColor(el) {
+    if (el.classList.contains('buy')) return 'rgba(0,0,0,0)';
+    if (el.matches('.search-box:focus, .search-box:focus-visible, .chip:focus-visible, .opt-toggle button:focus-visible')) {
+      return 'rgba(212, 168, 75, 0.7)';
+    }
+    if (el.classList.contains('chip') && el.getAttribute('aria-pressed') === 'true') {
+      return 'rgba(212, 168, 75, 0.55)';
+    }
+    if (el.classList.contains('badge')) return 'rgba(212, 168, 75, 0.45)';
+    if (el.classList.contains('tag')) return 'rgba(47, 93, 47, 0.2)';
+    return 'rgba(244, 239, 230, 0.14)';
+  }
+
+  function enhance(el) {
+    var w = el.offsetWidth, h = el.offsetHeight;
+    if (w < 2 || h < 2) return;
+    var r = parseRadius(el, w, h);
+    var dpr = Math.min(window.devicePixelRatio || 1, 3);
+    var sw = Math.max(1, Math.round(w * dpr));
+    var sh = Math.max(1, Math.round(h * dpr));
+    var rr = r * dpr;
+    var n = exponent(r, w, h);
+    var fill = pathFor(sw, sh, rr, n, 0);
+    var inset = Math.max(dpr * 0.5, 0.75);
+    var strokePath = pathFor(sw, sh, Math.max(rr - inset, 0), n, inset);
+    var mask = "<svg xmlns='http://www.w3.org/2000/svg' width='" + sw + "' height='" + sh + "' viewBox='0 0 " + sw + " " + sh + "' preserveAspectRatio='none'><path fill='#fff' d='" + fill + "'/></svg>";
+    var stroke = "<svg xmlns='http://www.w3.org/2000/svg' width='" + sw + "' height='" + sh + "' viewBox='0 0 " + sw + " " + sh + "' preserveAspectRatio='none' fill='none'><path d='" + strokePath + "' stroke='" + strokeColor(el) + "' stroke-width='" + (dpr).toFixed(2) + "'/></svg>";
+    var maskUri = svgUri(mask);
+    el.style.webkitMaskImage = maskUri;
+    el.style.maskImage = maskUri;
+    el.style.webkitMaskSize = '100% 100%';
+    el.style.maskSize = '100% 100%';
+    el.style.webkitMaskRepeat = 'no-repeat';
+    el.style.maskRepeat = 'no-repeat';
+    el.style.setProperty('--squircle-stroke', svgUri(stroke));
+    el.classList.add('squircle-ready');
+  }
+
+  function applySquircles() {
+    document.querySelectorAll(SELECTOR).forEach(enhance);
+  }
+  window.applySquircles = applySquircles;
+
+  var t = 0;
+  function schedule() {
+    if (t) cancelAnimationFrame(t);
+    t = requestAnimationFrame(function () { t = 0; applySquircles(); });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', schedule);
+  } else {
+    schedule();
+  }
+  window.addEventListener('resize', schedule, { passive: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  document.addEventListener('focusin', schedule);
+  document.addEventListener('focusout', schedule);
+  var ro = (window.ResizeObserver) ? new ResizeObserver(schedule) : null;
+  function watch() {
+    document.querySelectorAll(SELECTOR).forEach(function (el) { if (ro) ro.observe(el); });
+  }
+  watch();
+  if (window.MutationObserver) {
+    new MutationObserver(function () { watch(); schedule(); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
   }
 })();
 </script>
