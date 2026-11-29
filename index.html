@@ -70,7 +70,6 @@
     .price { font-size: 1.4rem; font-weight: 600; color: var(--ink); }
     .stars { color: var(--muted); font-size: 0.9rem; }
     a.buy {
-      --squircle-r: 999px;
       display: inline-block;
       background: var(--red);
       color: #fff;
@@ -85,6 +84,10 @@
     }
     a.buy:hover { background: #9a3838; }
     a.buy:active { transform: scale(0.97); }
+    a.buy:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+    }
     .note {
       margin-top: 1.5rem;
       text-align: center;
@@ -92,15 +95,14 @@
       font-size: 0.92rem;
     }
     footer { margin-top: 2rem; text-align: center; color: rgba(183,196,186,0.7); font-size: 0.8rem; }
-    .tag { --squircle-r: 999px; display:inline-block; font-size:.75rem; font-weight:600; padding:.15rem .55rem; border-radius:999px; background:#eef3ea; color:#2f5d2f; margin-bottom:.4rem; }
-    .opt-toggle { --squircle-r: 999px; display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; margin: 0 0 1rem; background: #102018; font-family: system-ui, -apple-system, sans-serif; }
-    .opt-toggle button { --squircle-r: 999px; background: transparent; color: var(--muted); border: 0; border-radius: 999px; padding: 0.45rem 0.9rem; font: inherit; font-size: 0.85rem; cursor: pointer; }
+    .tag { display:inline-block; font-size:.75rem; font-weight:600; padding:.15rem .55rem; border-radius:999px; background:#eef3ea; color:#2f5d2f; margin-bottom:.4rem; }
+    .opt-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; margin: 0 0 1rem; background: #102018; font-family: system-ui, -apple-system, sans-serif; }
+    .opt-toggle button { background: transparent; color: var(--muted); border: 0; border-radius: 999px; padding: 0.45rem 0.9rem; font: inherit; font-size: 0.85rem; cursor: pointer; }
     .opt-toggle button[aria-pressed="true"] { background: var(--gold); color: #102018; font-weight: 600; }
-    .opt-toggle button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .opt-toggle button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
     .search-panel { margin: 0 0 1.75rem; }
     .search-box {
-      --squircle-r: 999px;
       width: 100%;
       padding: 0.9rem 1.15rem;
       border-radius: 999px;
@@ -111,10 +113,12 @@
       font-size: 1rem;
     }
     .search-box::placeholder { color: rgba(183,196,186,0.7); }
-    .search-box:focus, .search-box:focus-visible { outline: none; }
+    .search-box:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+    }
     .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.85rem; }
     .chip {
-      --squircle-r: 999px;
       background: #102018;
       color: var(--muted);
       border: 1px solid var(--line);
@@ -125,7 +129,11 @@
       cursor: pointer;
     }
     .chip[aria-pressed="true"] { background: var(--gold); color: #102018; font-weight: 600; border-color: rgba(212, 168, 75, 0.7); }
-    .chip:focus-visible { outline: none; }
+    .chip:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+    }
+    .chip[aria-pressed="true"]:focus-visible { outline-color: #f4efe6; }
     .interests { margin-top: 2.25rem; }
     .section-title {
       font-size: 1.35rem;
@@ -141,7 +149,7 @@
       margin: 0;
     }
     .empty.is-visible { display: block; }
-    .card.is-hidden { display: none; }
+    .card.is-hidden, .card-wrap.is-hidden { display: none; }
     .interests.is-hidden { display: none; }
 
     #snow {
@@ -166,41 +174,30 @@
       #snow { display: none; }
     }
 
-    /* Continuous corners: JS applies a Figma-style smoothed rounded-rect
-       (corner smoothing 60%) as a mask + stroke, so it looks right in Safari.
-       Shadows use drop-shadow so they follow the shape instead of a rectangle. */
-    .squircle-ready {
+    /* Continuous corners apply only to .card. The unmasked .card-wrap
+       carries the drop-shadow so the card's mask cannot clip it.
+       Search, chips, and buy buttons are normal CSS pills with real
+       borders and :focus-visible rings — no mask or ::after on inputs.
+       ::after inset is -1px so the 1px stroke sits on the border box. */
+    .card-wrap + .card-wrap { margin-top: 1.5rem; }
+    #interest-cards .card-wrap { margin-top: 1.5rem; }
+    .card-wrap:has(#amazon-gift-card) { margin-top: 1.5rem; }
+    .card-wrap.is-shadowed {
+      filter: drop-shadow(0 2px 3px rgba(10, 18, 14, 0.16)) drop-shadow(0 12px 24px rgba(10, 18, 14, 0.2));
+    }
+    .card.squircle-ready {
       border-color: transparent;
       box-shadow: none;
       overflow: visible;
-      filter: drop-shadow(0 2px 3px rgba(10, 18, 14, 0.16)) drop-shadow(0 12px 24px rgba(10, 18, 14, 0.2));
     }
-    a.buy.squircle-ready {
-      filter: drop-shadow(0 2px 5px rgba(70, 22, 22, 0.28));
-    }
-    .search-box.squircle-ready,
-    .chip.squircle-ready,
-    .tag.squircle-ready,
-    .badge.squircle-ready,
-    .opt-toggle.squircle-ready {
-      filter: none;
-    }
-    .squircle-ready::after {
+    .card.squircle-ready::after {
       content: "";
       position: absolute;
-      inset: 0;
+      inset: -1px;
       pointer-events: none;
-      border-radius: inherit;
       background-image: var(--squircle-stroke);
       background-repeat: no-repeat;
       background-size: 100% 100%;
-    }
-    .search-box,
-    .chip,
-    a.buy,
-    .tag,
-    .opt-toggle {
-      position: relative;
     }
   </style>
 </head>
@@ -219,6 +216,7 @@
       <div class="chips" id="filter-chips" aria-label="Filter by category"></div>
     </div>
 
+    <div class="card-wrap">
     <article class="card" data-category="Kitchen" data-tags="apron, cooking, kitchen, one piece">
       <img class="shot" alt="ONE PIECE × Hedley &amp; Bennett Essential Apron"
            src="images/apron.jpg" />
@@ -235,8 +233,10 @@
         </div>
       </div>
     </article>
+    </div>
 
-    <article class="card" style="margin-top:1.5rem;" data-category="Coffee" data-tags="coffee, brew, cup, travel, tea">
+    <div class="card-wrap">
+    <article class="card" data-category="Coffee" data-tags="coffee, brew, cup, travel, tea">
       <img class="shot" alt="GROUNDD xpress Brew Cup" src="images/groundd.jpg" />
       <div class="body">
         <p class="brand">GROUNDD</p>
@@ -251,8 +251,10 @@
         </div>
       </div>
     </article>
+    </div>
 
-    <article class="card" style="margin-top:1.5rem;" data-category="Tools" data-tags="ruler, measuring, hozo, scale">
+    <div class="card-wrap">
+    <article class="card" data-category="Tools" data-tags="ruler, measuring, hozo, scale">
       <img class="shot" alt="HOZO NeoRuler Premium Combo" src="images/neoruler.jpg" />
       <div class="body">
         <p class="brand">HOZO Design</p>
@@ -267,8 +269,10 @@
         </div>
       </div>
     </article>
+    </div>
 
-    <article class="card" style="margin-top:1.5rem;" data-category="Tools" data-tags="caliper, hozo, measuring">
+    <div class="card-wrap">
+    <article class="card" data-category="Tools" data-tags="caliper, hozo, measuring">
       <img class="shot" alt="HOZO NeoCaliper Kit" src="images/neocaliper.jpg" />
       <div class="body">
         <p class="brand">HOZO Design</p>
@@ -283,8 +287,10 @@
         </div>
       </div>
     </article>
+    </div>
 
-    <article class="card" style="margin-top:1.5rem;" data-category="Tools" data-tags="3d printing, sander, hozo, prints">
+    <div class="card-wrap">
+    <article class="card" data-category="Tools" data-tags="3d printing, sander, hozo, prints">
       <img class="shot" alt="HOZO NeoSander Reciprocating Detail Sander" src="images/neosander.jpg" />
       <div class="body">
         <span class="tag">Nice option</span>
@@ -299,8 +305,10 @@
         </div>
       </div>
     </article>
+    </div>
 
-    <article class="card" style="margin-top:1.5rem;" data-category="Tools" data-tags="3d printing, sander, belt, prints">
+    <div class="card-wrap">
+    <article class="card" data-category="Tools" data-tags="3d printing, sander, belt, prints">
       <img class="shot" alt="WEN 6307 Variable Speed Detailing File Sander" src="images/wen-6307.jpg" />
       <div class="body">
         <span class="tag">Cheaper option</span>
@@ -315,8 +323,10 @@
         </div>
       </div>
     </article>
+    </div>
 
-    <article class="card" style="margin-top:1.5rem;" data-category="Tools" data-tags="3d printing, rotary, sanding, prints, dremel">
+    <div class="card-wrap">
+    <article class="card" data-category="Tools" data-tags="3d printing, rotary, sanding, prints, dremel">
       <img class="shot" alt="Fanttik F2 Pro Cordless Rotary Tool Kit" src="images/fanttik-f2-pro.jpg" />
       <div class="body">
         <p class="brand">Fanttik</p>
@@ -330,8 +340,10 @@
         </div>
       </div>
     </article>
+    </div>
 
-    <article class="card" style="margin-top:1.5rem;" data-category="Coffee" data-tags="coffee, decaf, colombian, beans, roaster">
+    <div class="card-wrap">
+    <article class="card" data-category="Coffee" data-tags="coffee, decaf, colombian, beans, roaster">
       <img class="shot" alt="SL.OW Coffee Roasters Orange Sunset Colombian Decaf" src="images/orange-sunset.jpg" />
       <div class="body">
         <p class="brand">SL.OW Coffee Roasters</p>
@@ -346,9 +358,11 @@
         </div>
       </div>
     </article>
+    </div>
 
 
-    <article class="card" style="margin-top:1.5rem;" data-category="Kitchen" data-tags="pump, kettle, water, jug, hose">
+    <div class="card-wrap">
+    <article class="card" data-category="Kitchen" data-tags="pump, kettle, water, jug, hose">
       <img class="shot" alt="PlusRoc 12V food-grade water transfer pump kit" src="images/plusroc.jpg" />
       <div class="body">
         <p class="brand">PlusRoc</p>
@@ -363,8 +377,10 @@
         </div>
       </div>
     </article>
+    </div>
 
-    <article class="card" style="margin-top:1.5rem;" data-category="Tools" data-tags="hobby knife, cutter, blades, hozo, mat">
+    <div class="card-wrap">
+    <article class="card" data-category="Tools" data-tags="hobby knife, cutter, blades, hozo, mat">
       <img class="shot" alt="HOZO Hobby Knife" src="images/hozo.jpg" />
       <div class="body">
         <p class="brand">HOZO Design</p>
@@ -379,9 +395,11 @@
         </div>
       </div>
     </article>
+    </div>
 
 
-    <article class="card" style="margin-top:1.5rem;" id="sunshade-card" data-category="Car" data-tags="tundra, truck, toyota, sunshade, weathertech, windshield">
+    <div class="card-wrap">
+    <article class="card" id="sunshade-card" data-category="Car" data-tags="tundra, truck, toyota, sunshade, weathertech, windshield">
       <img class="shot" alt="WeatherTech SunShade windshield sun shade" src="images/weathertech-sunshade.jpg" />
       <div class="body">
         <p class="brand">WeatherTech</p>
@@ -403,6 +421,7 @@
         </div>
       </div>
     </article>
+    </div>
     <script>
       (function () {
         var card = document.getElementById('sunshade-card');
@@ -427,7 +446,8 @@
       })();
     </script>
 
-    <article class="card" style="margin-top:1.5rem;" data-category="Grooming" data-tags="shaver, razor, foil, braun">
+    <div class="card-wrap">
+    <article class="card" data-category="Grooming" data-tags="shaver, razor, foil, braun">
       <img class="shot" alt="Braun Series 9 PRO+ 9677cc Electric Foil Shaver" src="images/braun-9677cc.jpg" />
       <div class="body">
         <span class="tag">Nice option</span>
@@ -442,8 +462,10 @@
         </div>
       </div>
     </article>
+    </div>
 
-    <article class="card" style="margin-top:1.5rem;" data-category="Grooming" data-tags="shaver, razor, laifen, trimmer">
+    <div class="card-wrap">
+    <article class="card" data-category="Grooming" data-tags="shaver, razor, laifen, trimmer">
       <img class="shot" alt="Laifen T1 Pro Electric Shaver" src="images/laifen-t1-pro.jpg" />
       <div class="body">
         <span class="tag">Cheaper option</span>
@@ -458,8 +480,10 @@
         </div>
       </div>
     </article>
+    </div>
 
-    <article class="card" style="margin-top:1.5rem;" data-category="Kitchen" data-tags="strainer, colander, cooking">
+    <div class="card-wrap">
+    <article class="card" data-category="Kitchen" data-tags="strainer, colander, cooking">
       <img class="shot" alt="Rösle 16024 Perforated Colander" src="images/rosle-16024.jpg" />
       <div class="body">
         <span class="tag">Nice option</span>
@@ -474,8 +498,10 @@
         </div>
       </div>
     </article>
+    </div>
 
-    <article class="card" style="margin-top:1.5rem;" data-category="Kitchen" data-tags="strainer, colander, cooking">
+    <div class="card-wrap">
+    <article class="card" data-category="Kitchen" data-tags="strainer, colander, cooking">
       <img class="shot" alt="RSVP Endurance PUNCH-5 Pierced Colander" src="images/rsvp-punch5.jpg" />
       <div class="body">
         <span class="tag">Cheaper option</span>
@@ -490,8 +516,10 @@
         </div>
       </div>
     </article>
+    </div>
 
-    <article class="card" style="margin-top:1.5rem;" data-category="Kitchen" data-tags="spoon, kunz, cooking, chef">
+    <div class="card-wrap">
+    <article class="card" data-category="Kitchen" data-tags="spoon, kunz, cooking, chef">
       <img class="shot" alt="JB Prince Gray Kunz 2 Piece Spoon Set with Roll" src="images/jbprince-kunz.jpg" />
       <div class="body">
         <span class="tag">Nice option</span>
@@ -506,8 +534,10 @@
         </div>
       </div>
     </article>
+    </div>
 
-    <article class="card" style="margin-top:1.5rem;" data-category="Kitchen" data-tags="spoon, kunz, cooking, chef">
+    <div class="card-wrap">
+    <article class="card" data-category="Kitchen" data-tags="spoon, kunz, cooking, chef">
       <img class="shot" alt="Loeff &amp; Lee Kunz-Style Chef Spoons, Set of 2" src="images/loeff-lee-kunz.jpg" />
       <div class="body">
         <span class="tag">Cheaper option</span>
@@ -522,8 +552,10 @@
         </div>
       </div>
     </article>
+    </div>
 
-    <article class="card" style="margin-top:1.5rem;" data-category="Coffee" data-tags="bottle, cup, coffee, travel, kitchen">
+    <div class="card-wrap">
+    <article class="card" data-category="Coffee" data-tags="bottle, cup, coffee, travel, kitchen">
       <img class="shot" alt="Bottlecup 2-in-1 bottle and coffee cup" src="images/bottlecup.jpg" />
       <div class="body">
         <p class="brand">Bottlecup</p>
@@ -537,8 +569,10 @@
         </div>
       </div>
     </article>
+    </div>
 
-    <article class="card" style="margin-top:1.5rem;" data-category="Kitchen" data-tags="bowl, strainer, cooking, yanagi">
+    <div class="card-wrap">
+    <article class="card" data-category="Kitchen" data-tags="bowl, strainer, cooking, yanagi">
       <img class="shot" alt="Sori Yanagi mixing bowl and punching strainer set" src="images/sori-yanagi-bowl-strainer.jpg" />
       <div class="body">
         <p class="brand">Sori Yanagi</p>
@@ -552,8 +586,10 @@
         </div>
       </div>
     </article>
+    </div>
 
-    <article class="card" style="margin-top:1.5rem;" data-category="Outdoors" data-tags="campfire, camping, propane, fire">
+    <div class="card-wrap">
+    <article class="card" data-category="Outdoors" data-tags="campfire, camping, propane, fire">
       <img class="shot" alt="Happy Caveman Campfire portable propane fire" src="images/happy-caveman-campfire.jpg" />
       <div class="body">
         <p class="brand">Happy Caveman</p>
@@ -567,8 +603,10 @@
         </div>
       </div>
     </article>
+    </div>
 
-    <article class="card" style="margin-top:1.5rem;" data-category="Home" data-tags="lamp, light, shade, home">
+    <div class="card-wrap">
+    <article class="card" data-category="Home" data-tags="lamp, light, shade, home">
       <img class="shot" alt="Paul Cocksedge Shade lamp" src="images/cocksedge-shade-mini.jpg" />
       <div class="body">
         <p class="brand">Paul Cocksedge Studio</p>
@@ -582,8 +620,10 @@
         </div>
       </div>
     </article>
+    </div>
 
-    <article class="card" style="margin-top:1.5rem;" data-category="Tools" data-tags="bit, screw, magnetic, drill, driver">
+    <div class="card-wrap">
+    <article class="card" data-category="Tools" data-tags="bit, screw, magnetic, drill, driver">
       <img class="shot" alt="Norske magnetic bit holder with screw guide sleeve" src="images/magnetic-bit-sleeve.jpg" />
       <div class="body">
         <p class="brand">Norske</p>
@@ -597,8 +637,10 @@
         </div>
       </div>
     </article>
+    </div>
 
-    <article class="card" style="margin-top:1.5rem;" data-category="Tea" data-tags="tea, gaiwan, gongfu, koi, teaware, teapot">
+    <div class="card-wrap">
+    <article class="card" data-category="Tea" data-tags="tea, gaiwan, gongfu, koi, teaware, teapot">
       <img class="shot" alt="McDonald's Zhongshan and Zhuhai limited koi tea set in its octagonal gift box" src="images/mcdonalds-koi-tea-set.jpg" />
       <div class="body">
         <p class="brand">McDonald&#39;s China (Zhongshan &amp; Zhuhai limited)</p>
@@ -612,8 +654,10 @@
         </div>
       </div>
     </article>
+    </div>
 
-    <article class="card" style="margin-top:1.5rem;" data-category="Tools" data-tags="ruler, caliper, measuring, desk">
+    <div class="card-wrap">
+    <article class="card" data-category="Tools" data-tags="ruler, caliper, measuring, desk">
       <img class="shot" alt="Craighill Metrolog aluminum telescoping desk ruler" src="images/craighill-metrolog-ruler.jpg" />
       <div class="body">
         <p class="brand">Craighill</p>
@@ -627,8 +671,10 @@
         </div>
       </div>
     </article>
+    </div>
 
-    <article class="card" style="margin-top:1.5rem;" data-category="Kitchen" data-tags="hot sauce, peppers, spicy, hot salt, chili, grinder">
+    <div class="card-wrap">
+    <article class="card" data-category="Kitchen" data-tags="hot sauce, peppers, spicy, hot salt, chili, grinder">
       <img class="shot" alt="Firecracker Farm Double Barrel stainless steel push grinders with hot salt" src="images/firecracker-double-barrel.jpg" />
       <div class="body">
         <p class="brand">Firecracker Farm</p>
@@ -642,8 +688,10 @@
         </div>
       </div>
     </article>
+    </div>
 
-    <article class="card" style="margin-top:1.5rem;" data-category="Tech" data-tags="ssd, storage, games, usb4, drive, portable">
+    <div class="card-wrap">
+    <article class="card" data-category="Tech" data-tags="ssd, storage, games, usb4, drive, portable">
       <img class="shot" alt="Samsung 1TB P7 USB4 Portable SSD" src="images/samsung-p7-1tb.jpg" />
       <div class="body">
         <p class="brand">Samsung</p>
@@ -657,10 +705,12 @@
         </div>
       </div>
     </article>
+    </div>
 
 
 
-    <article class="card" style="margin-top:1.5rem;" data-category="Tools" data-tags="klein, knect, socket, ratchet, impact, tools, bits, screwdriver, modbox, wrench">
+    <div class="card-wrap">
+    <article class="card" data-category="Tools" data-tags="klein, knect, socket, ratchet, impact, tools, bits, screwdriver, modbox, wrench">
       <img class="shot" alt="Klein Tools Essential Klein KNECT Set" src="images/klein-knect-essential.jpg" />
       <div class="body">
         <p class="brand">Klein Tools</p>
@@ -674,6 +724,7 @@
         </div>
       </div>
     </article>
+    </div>
 
     <section class="interests is-hidden" id="interests" aria-live="polite">
       <h2 class="section-title">Things Jacob’s into (not on the list)</h2>
@@ -682,7 +733,8 @@
     </section>
     <p class="empty" id="empty-state">Nothing matches that search. Try another word, or pick a category.</p>
 
-    <article class="card" style="margin-top:1.5rem;" id="amazon-gift-card" data-category="Other" data-tags="amazon, gift card">
+    <div class="card-wrap">
+    <article class="card" id="amazon-gift-card" data-category="Other" data-tags="amazon, gift card">
       <div class="shot" role="img" aria-label="Amazon gift card" style="display:flex;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(135deg,#232f3e,#37475a);color:#fff;min-height:200px;font-family:inherit;">
         <div style="font-size:2rem;font-weight:700;letter-spacing:.02em;">amazon</div>
         <div style="width:5rem;height:4px;background:#ff9900;border-radius:0 0 50% 50%;margin:.2rem 0 .6rem;"></div>
@@ -700,6 +752,7 @@
         </div>
       </div>
     </article>
+    </div>
 
     <p class="note">More gifts can be added to this list anytime.</p>
     <footer>Share this page with anyone shopping for Jacob.</footer>
@@ -712,7 +765,7 @@
   var interestsSec = document.getElementById('interests');
   var interestsWrap = document.getElementById('interest-cards');
   var emptyEl = document.getElementById('empty-state');
-  var listCards = Array.prototype.slice.call(document.querySelectorAll('.wrap > article.card'));
+  var listCards = Array.prototype.slice.call(document.querySelectorAll('.wrap > .card-wrap > article.card'));
   var CHIP_ORDER = ['Kitchen', 'Tea', 'Coffee', 'Tools', '3D printing', 'Grooming', 'Outdoors', 'Fishing', 'Car', 'Tech', 'Home', 'Books'];
   var interests = [];
   var category = 'All';
@@ -799,7 +852,6 @@
     interests.forEach(function (item) {
       var art = document.createElement('article');
       art.className = 'card';
-      art.style.marginTop = '1.5rem';
       art.setAttribute('data-interest-id', item.id || '');
       art.setAttribute('data-category', item.category || '');
       art.setAttribute('data-tags', (item.tags || []).join(', '));
@@ -820,7 +872,10 @@
         '<div class="row" style="margin-bottom: 1.1rem;">' +
         (link ? '<div></div>' + link : '') +
         '</div></div>';
-      interestsWrap.appendChild(art);
+      var wrap = document.createElement('div');
+      wrap.className = 'card-wrap';
+      interestsWrap.appendChild(wrap);
+      wrap.appendChild(art);
     });
     if (window.applySquircles) window.applySquircles();
   }
@@ -830,6 +885,9 @@
     listCards.forEach(function (el) {
       var ok = matches(cardInfo(el), q, category);
       el.classList.toggle('is-hidden', !ok);
+      if (el.parentElement && el.parentElement.classList.contains('card-wrap')) {
+        el.parentElement.classList.toggle('is-hidden', !ok);
+      }
       if (ok) listVisible++;
     });
     var interestVisible = 0;
@@ -847,12 +905,18 @@
       } : cardInfo(el);
       var ok = matches(obj, q, category);
       el.classList.toggle('is-hidden', !ok);
+      if (el.parentElement && el.parentElement.classList.contains('card-wrap')) {
+        el.parentElement.classList.toggle('is-hidden', !ok);
+      }
       if (ok) interestVisible++;
     });
     var showInterests = interestVisible > 0;
     interestsSec.classList.toggle('is-hidden', !showInterests);
     var nothing = listVisible === 0 && interestVisible === 0;
     emptyEl.classList.toggle('is-visible', nothing);
+    // Re-run after show/hide so interest cards that were display:none
+    // (zero size) the first time still get a mask once they are visible.
+    if (window.applySquircles) window.applySquircles();
   }
   function init(data) {
     interests = (data && data.interests) ? data.interests : [];
@@ -987,18 +1051,18 @@
 </script>
 
 <script>
-/* Subtle continuous corners, matching Apple's iOS icon / Figma's 60%
-   corner smoothing. A superellipse was too pillar-like, so this uses
-   the figma-squircle path: a cubic Bezier shoulder, a short circular
-   arc, then another cubic, per corner. The curve starts a little
-   earlier than a plain rounded rect, with only a hairline gap at the
-   middle of the corner. CSS corner-shape is not used; Safari on Jacob's
-   Mac and iPhone does not have it yet. The mask + 1px stroke keep the
-   shape, border, and (via drop-shadow) the shadow in sync. Capsules
-   (search, chips, buy) keep circular ends: Figma clamps smoothing when
-   the radius already uses the full half-side budget. */
+/* Subtle continuous corners on .card only, matching Apple's iOS icon /
+   Figma's 60% corner smoothing. A superellipse was too pillar-like, so
+   this uses the figma-squircle path: a cubic Bezier shoulder, a short
+   circular arc, then another cubic, per corner. The curve starts a
+   little earlier than a plain 22px rounded rect and stays slightly
+   inside along the shoulders. CSS corner-shape is not used; Safari on
+   Jacob's Mac and iPhone does not have it yet. The mask + 1px stroke
+   keep the card shape and border in sync. Drop-shadow lives on the
+   unmasked .card-wrap so it is not clipped. Search, chips, and buy
+   buttons stay ordinary CSS pills. */
 (function () {
-  var SELECTOR = '.card, .search-box, .chip, a.buy, .tag, .opt-toggle, .opt-toggle button';
+  var SELECTOR = '.card';
   var SMOOTHING = 0.6; // Figma's "iOS" / ~60% corner smoothing
 
   function parseRadius(el, w, h) {
@@ -1067,15 +1131,6 @@
   }
 
   function strokeColor(el) {
-    if (el.classList.contains('buy')) return 'rgba(0,0,0,0)';
-    if (el.matches('.search-box:focus, .search-box:focus-visible, .chip:focus-visible, .opt-toggle button:focus-visible')) {
-      return 'rgba(212, 168, 75, 0.7)';
-    }
-    if (el.classList.contains('chip') && el.getAttribute('aria-pressed') === 'true') {
-      return 'rgba(212, 168, 75, 0.55)';
-    }
-    if (el.classList.contains('badge')) return 'rgba(212, 168, 75, 0.45)';
-    if (el.classList.contains('tag')) return 'rgba(47, 93, 47, 0.2)';
     return 'rgba(244, 239, 230, 0.14)';
   }
 
@@ -1101,6 +1156,9 @@
     el.style.maskRepeat = 'no-repeat';
     el.style.setProperty('--squircle-stroke', svgUri(stroke));
     el.classList.add('squircle-ready');
+    if (el.parentElement && el.parentElement.classList.contains('card-wrap')) {
+      el.parentElement.classList.add('is-shadowed');
+    }
   }
 
   function applySquircles() {
