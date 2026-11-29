@@ -47,11 +47,11 @@
     }
     .lede { color: var(--muted); margin: 0 auto; max-width: 34rem; }
     .card {
-      --squircle-r: 24px;
+      --squircle-r: 22px;
       position: relative;
       background: linear-gradient(180deg, #21362b, var(--card));
       border: 1px solid var(--line);
-      border-radius: 24px;
+      border-radius: 22px;
       overflow: hidden;
       box-shadow: 0 3px 6px rgba(10, 18, 14, 0.16), 0 12px 28px rgba(10, 18, 14, 0.22);
     }
@@ -997,12 +997,12 @@
   var SELECTOR = '.card, .search-box, .chip, a.buy, .tag, .opt-toggle, .opt-toggle button';
   var STEPS = 14;
   function exponent(r, w, h) {
-    // Cards use a higher exponent so sides stay straighter (the pillar look).
-    // Capsules (radius near half the short side) need a milder curve or the
-    // ends pinch into a bracket shape, especially on stroke-only chips/badges.
+    // Cards use a moderate exponent: still a continuous corner, but gentler
+    // than the first pass. Capsules stay close to a circle so the ends
+    // don't pinch.
     var short = Math.min(w, h);
-    if (r >= short * 0.42) return 3.3;
-    return 5;
+    if (r >= short * 0.42) return 2.7;
+    return 3.75;
   }
 
   function parseRadius(el, w, h) {
