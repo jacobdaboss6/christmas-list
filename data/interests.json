@@ -5,7 +5,16 @@
       "id": "jesses-teahouse",
       "name": "Jesse's Teahouse",
       "category": "Tea",
-      "tags": ["tea", "gongfu", "chinese tea", "loose leaf", "sampler", "oolong", "puer", "pu-erh"],
+      "tags": [
+        "tea",
+        "gongfu",
+        "chinese tea",
+        "loose leaf",
+        "sampler",
+        "oolong",
+        "puer",
+        "pu-erh"
+      ],
       "note": "He likes Chinese gongfu tea from Jesse's Teahouse. A loose-leaf tea or a sampler from the shop is a good gift.",
       "link": "https://jessesteahouse.com/en-us"
     },
@@ -13,14 +22,27 @@
       "id": "gongfu-tea-ware",
       "name": "Gongfu tea ware",
       "category": "Tea",
-      "tags": ["tea", "gaiwan", "gongfu", "teapot", "tea tray", "pitcher"],
+      "tags": [
+        "tea",
+        "gaiwan",
+        "gongfu",
+        "teapot",
+        "tea tray",
+        "pitcher"
+      ],
       "note": "He's into gongfu tea. A gaiwan, fairness pitcher, or tea tray would fit. There's already a koi gaiwan set on the list if you want a specific one."
     },
     {
       "id": "hot-sauce-peppers",
       "name": "Hot sauce and hot peppers",
       "category": "Kitchen",
-      "tags": ["hot sauce", "peppers", "spicy", "hot salt", "chili"],
+      "tags": [
+        "hot sauce",
+        "peppers",
+        "spicy",
+        "hot salt",
+        "chili"
+      ],
       "note": "He likes hot peppers and hot sauce. The Firecracker Farm bundle is already on the list; other hot sauces or spicy foods would also go over well.",
       "link": "https://shop.firecracker.farm/"
     },
@@ -28,43 +50,91 @@
       "id": "bambu-filament",
       "name": "Bambu Lab filament and printer supplies",
       "category": "3D printing",
-      "tags": ["3d printing", "bambu", "filament", "p1s", "printer", "ams"],
+      "tags": [
+        "3d printing",
+        "bambu",
+        "filament",
+        "p1s",
+        "printer",
+        "ams"
+      ],
       "note": "He already has a Bambu Lab P1S, so extra filament or printer supplies are useful. Not another printer.",
       "link": "https://us.store.bambulab.com/"
     },
     {
       "id": "fishing",
-      "name": "Fishing",
+      "name": "Arizona bass fishing",
       "category": "Fishing",
-      "tags": ["fishing", "outdoors", "tackle", "rods"],
-      "note": "He likes to go fishing. Tackle, gear, or a day on the water would be welcome."
+      "tags": [
+        "fishing",
+        "outdoors",
+        "tackle",
+        "rods",
+        "bass",
+        "lure",
+        "lures",
+        "soft plastics",
+        "baitcaster",
+        "arizona",
+        "roosevelt",
+        "saguaro",
+        "pleasant",
+        "lakes"
+      ],
+      "note": "He bass fishes in Arizona, on lakes like Roosevelt, Saguaro, and Pleasant. Bass lures, soft plastics, or a baitcaster would go over well."
     },
     {
       "id": "home-assistant-maker",
       "name": "Home Assistant and maker projects",
       "category": "Tech",
-      "tags": ["home assistant", "raspberry pi", "maker", "smart home", "electronics", "tinkering"],
+      "tags": [
+        "home assistant",
+        "raspberry pi",
+        "maker",
+        "smart home",
+        "electronics",
+        "tinkering"
+      ],
       "note": "He's always tinkering with Home Assistant and Raspberry Pi projects. Maker gadgets and smart-home bits are in his wheelhouse."
     },
     {
       "id": "books-audiobooks",
       "name": "Books and audiobooks",
       "category": "Books",
-      "tags": ["books", "audiobooks", "reading", "tao te ching", "art of war", "analects", "i ching", "philosophy"],
+      "tags": [
+        "books",
+        "audiobooks",
+        "reading",
+        "tao te ching",
+        "art of war",
+        "analects",
+        "i ching",
+        "philosophy"
+      ],
       "note": "He's trying to read more, including audiobooks. He's been interested in classics like the Tao Te Ching, the Art of War, the Analects, and the I Ching."
     },
     {
       "id": "knives",
       "name": "Knives",
       "category": "Tools",
-      "tags": ["knives", "knife", "blades", "smithblade"],
+      "tags": [
+        "knives",
+        "knife",
+        "blades",
+        "smithblade"
+      ],
       "note": "He's into knives. He already has a Smithblade, so something that complements it is better than a second one of the same."
     },
     {
       "id": "cooking",
       "name": "Cooking",
       "category": "Kitchen",
-      "tags": ["cooking", "kitchen", "food", "recipes"],
+      "tags": [
+        "cooking",
+        "kitchen",
+        "food",
+        "recipes"
+      ],
       "note": "He likes cooking and spending time in the kitchen. Useful tools and ingredients are always welcome."
     }
   ]
