@@ -91,6 +91,50 @@
     .opt-toggle button { background: transparent; color: var(--muted); border: 0; border-radius: 999px; padding: 0.45rem 0.9rem; font: inherit; font-size: 0.85rem; cursor: pointer; }
     .opt-toggle button[aria-pressed="true"] { background: var(--gold); color: #102018; font-weight: 600; }
     .opt-toggle button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+    .search-panel { margin: 0 0 1.75rem; }
+    .search-box {
+      width: 100%;
+      padding: 0.9rem 1.15rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #102018;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 1rem;
+    }
+    .search-box::placeholder { color: rgba(183,196,186,0.7); }
+    .search-box:focus { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.85rem; }
+    .chip {
+      background: #102018;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.4rem 0.85rem;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .chip[aria-pressed="true"] { background: var(--gold); color: #102018; font-weight: 600; border-color: var(--gold); }
+    .chip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .interests { margin-top: 2.25rem; }
+    .section-title {
+      font-size: 1.35rem;
+      margin: 0 0 0.35rem;
+      text-align: center;
+    }
+    .section-lede { color: var(--muted); text-align: center; margin: 0 0 1.25rem; font-size: 0.95rem; }
+    .empty {
+      display: none;
+      text-align: center;
+      color: var(--muted);
+      padding: 2rem 1rem;
+      margin: 0;
+    }
+    .empty.is-visible { display: block; }
+    .card.is-hidden { display: none; }
+    .interests.is-hidden { display: none; }
   </style>
 </head>
 <body>
@@ -101,7 +145,13 @@
       <p class="lede">Thanks for shopping for me. Pick something below — each button goes straight to the product page to buy.</p>
     </header>
 
-    <article class="card">
+    <div class="search-panel" role="search">
+      <label for="gift-search" class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Search gifts or things Jacob’s into</label>
+      <input class="search-box" id="gift-search" type="search" placeholder="Search gifts or things Jacob’s into — try tea or fishing" autocomplete="off" enterkeyhint="search" />
+      <div class="chips" id="filter-chips" aria-label="Filter by category"></div>
+    </div>
+
+    <article class="card" data-category="Kitchen" data-tags="apron, cooking, kitchen, one piece">
       <img class="shot" alt="ONE PIECE × Hedley &amp; Bennett Essential Apron"
            src="images/apron.jpg" />
       <div class="body">
@@ -118,7 +168,7 @@
       </div>
     </article>
 
-    <article class="card" style="margin-top:1.5rem;">
+    <article class="card" style="margin-top:1.5rem;" data-category="Coffee" data-tags="coffee, brew, cup, travel, tea">
       <img class="shot" alt="GROUNDD xpress Brew Cup" src="images/groundd.jpg" />
       <div class="body">
         <p class="brand">GROUNDD</p>
@@ -134,7 +184,7 @@
       </div>
     </article>
 
-    <article class="card" style="margin-top:1.5rem;">
+    <article class="card" style="margin-top:1.5rem;" data-category="Tools" data-tags="ruler, measuring, hozo, scale">
       <img class="shot" alt="HOZO NeoRuler Premium Combo" src="images/neoruler.jpg" />
       <div class="body">
         <p class="brand">HOZO Design</p>
@@ -150,7 +200,7 @@
       </div>
     </article>
 
-    <article class="card" style="margin-top:1.5rem;">
+    <article class="card" style="margin-top:1.5rem;" data-category="Tools" data-tags="caliper, hozo, measuring">
       <img class="shot" alt="HOZO NeoCaliper Kit" src="images/neocaliper.jpg" />
       <div class="body">
         <p class="brand">HOZO Design</p>
@@ -166,7 +216,7 @@
       </div>
     </article>
 
-    <article class="card" style="margin-top:1.5rem;">
+    <article class="card" style="margin-top:1.5rem;" data-category="Tools" data-tags="3d printing, sander, hozo, prints">
       <img class="shot" alt="HOZO NeoSander Reciprocating Detail Sander" src="images/neosander.jpg" />
       <div class="body">
         <span class="tag">Nice option</span>
@@ -182,7 +232,7 @@
       </div>
     </article>
 
-    <article class="card" style="margin-top:1.5rem;">
+    <article class="card" style="margin-top:1.5rem;" data-category="Tools" data-tags="3d printing, sander, belt, prints">
       <img class="shot" alt="WEN 6307 Variable Speed Detailing File Sander" src="images/wen-6307.jpg" />
       <div class="body">
         <span class="tag">Cheaper option</span>
@@ -198,7 +248,7 @@
       </div>
     </article>
 
-    <article class="card" style="margin-top:1.5rem;">
+    <article class="card" style="margin-top:1.5rem;" data-category="Tools" data-tags="3d printing, rotary, sanding, prints, dremel">
       <img class="shot" alt="Fanttik F2 Pro Cordless Rotary Tool Kit" src="images/fanttik-f2-pro.jpg" />
       <div class="body">
         <p class="brand">Fanttik</p>
@@ -213,7 +263,7 @@
       </div>
     </article>
 
-    <article class="card" style="margin-top:1.5rem;">
+    <article class="card" style="margin-top:1.5rem;" data-category="Coffee" data-tags="coffee, decaf, colombian, beans, roaster">
       <img class="shot" alt="SL.OW Coffee Roasters Orange Sunset Colombian Decaf" src="images/orange-sunset.jpg" />
       <div class="body">
         <p class="brand">SL.OW Coffee Roasters</p>
@@ -230,7 +280,7 @@
     </article>
 
 
-    <article class="card" style="margin-top:1.5rem;">
+    <article class="card" style="margin-top:1.5rem;" data-category="Kitchen" data-tags="pump, kettle, water, jug, hose">
       <img class="shot" alt="PlusRoc 12V food-grade water transfer pump kit" src="images/plusroc.jpg" />
       <div class="body">
         <p class="brand">PlusRoc</p>
@@ -246,7 +296,7 @@
       </div>
     </article>
 
-    <article class="card" style="margin-top:1.5rem;">
+    <article class="card" style="margin-top:1.5rem;" data-category="Tools" data-tags="hobby knife, cutter, blades, hozo, mat">
       <img class="shot" alt="HOZO Hobby Knife" src="images/hozo.jpg" />
       <div class="body">
         <p class="brand">HOZO Design</p>
@@ -263,7 +313,7 @@
     </article>
 
 
-    <article class="card" style="margin-top:1.5rem;" id="sunshade-card">
+    <article class="card" style="margin-top:1.5rem;" id="sunshade-card" data-category="Car" data-tags="tundra, truck, toyota, sunshade, weathertech, windshield">
       <img class="shot" alt="WeatherTech SunShade windshield sun shade" src="images/weathertech-sunshade.jpg" />
       <div class="body">
         <p class="brand">WeatherTech</p>
@@ -309,7 +359,7 @@
       })();
     </script>
 
-    <article class="card" style="margin-top:1.5rem;">
+    <article class="card" style="margin-top:1.5rem;" data-category="Grooming" data-tags="shaver, razor, foil, braun">
       <img class="shot" alt="Braun Series 9 PRO+ 9677cc Electric Foil Shaver" src="images/braun-9677cc.jpg" />
       <div class="body">
         <span class="tag">Nice option</span>
@@ -325,7 +375,7 @@
       </div>
     </article>
 
-    <article class="card" style="margin-top:1.5rem;">
+    <article class="card" style="margin-top:1.5rem;" data-category="Grooming" data-tags="shaver, razor, laifen, trimmer">
       <img class="shot" alt="Laifen T1 Pro Electric Shaver" src="images/laifen-t1-pro.jpg" />
       <div class="body">
         <span class="tag">Cheaper option</span>
@@ -341,7 +391,7 @@
       </div>
     </article>
 
-    <article class="card" style="margin-top:1.5rem;">
+    <article class="card" style="margin-top:1.5rem;" data-category="Kitchen" data-tags="strainer, colander, cooking">
       <img class="shot" alt="Rösle 16024 Perforated Colander" src="images/rosle-16024.jpg" />
       <div class="body">
         <span class="tag">Nice option</span>
@@ -357,7 +407,7 @@
       </div>
     </article>
 
-    <article class="card" style="margin-top:1.5rem;">
+    <article class="card" style="margin-top:1.5rem;" data-category="Kitchen" data-tags="strainer, colander, cooking">
       <img class="shot" alt="RSVP Endurance PUNCH-5 Pierced Colander" src="images/rsvp-punch5.jpg" />
       <div class="body">
         <span class="tag">Cheaper option</span>
@@ -373,7 +423,7 @@
       </div>
     </article>
 
-    <article class="card" style="margin-top:1.5rem;">
+    <article class="card" style="margin-top:1.5rem;" data-category="Kitchen" data-tags="spoon, kunz, cooking, chef">
       <img class="shot" alt="JB Prince Gray Kunz 2 Piece Spoon Set with Roll" src="images/jbprince-kunz.jpg" />
       <div class="body">
         <span class="tag">Nice option</span>
@@ -389,7 +439,7 @@
       </div>
     </article>
 
-    <article class="card" style="margin-top:1.5rem;">
+    <article class="card" style="margin-top:1.5rem;" data-category="Kitchen" data-tags="spoon, kunz, cooking, chef">
       <img class="shot" alt="Loeff &amp; Lee Kunz-Style Chef Spoons, Set of 2" src="images/loeff-lee-kunz.jpg" />
       <div class="body">
         <span class="tag">Cheaper option</span>
@@ -405,7 +455,7 @@
       </div>
     </article>
 
-    <article class="card" style="margin-top:1.5rem;">
+    <article class="card" style="margin-top:1.5rem;" data-category="Coffee" data-tags="bottle, cup, coffee, travel, kitchen">
       <img class="shot" alt="Bottlecup 2-in-1 bottle and coffee cup" src="images/bottlecup.jpg" />
       <div class="body">
         <p class="brand">Bottlecup</p>
@@ -420,7 +470,7 @@
       </div>
     </article>
 
-    <article class="card" style="margin-top:1.5rem;">
+    <article class="card" style="margin-top:1.5rem;" data-category="Kitchen" data-tags="bowl, strainer, cooking, yanagi">
       <img class="shot" alt="Sori Yanagi mixing bowl and punching strainer set" src="images/sori-yanagi-bowl-strainer.jpg" />
       <div class="body">
         <p class="brand">Sori Yanagi</p>
@@ -435,7 +485,7 @@
       </div>
     </article>
 
-    <article class="card" style="margin-top:1.5rem;">
+    <article class="card" style="margin-top:1.5rem;" data-category="Outdoors" data-tags="campfire, camping, propane, fire">
       <img class="shot" alt="Happy Caveman Campfire portable propane fire" src="images/happy-caveman-campfire.jpg" />
       <div class="body">
         <p class="brand">Happy Caveman</p>
@@ -450,7 +500,7 @@
       </div>
     </article>
 
-    <article class="card" style="margin-top:1.5rem;">
+    <article class="card" style="margin-top:1.5rem;" data-category="Home" data-tags="lamp, light, shade, home">
       <img class="shot" alt="Paul Cocksedge Shade lamp" src="images/cocksedge-shade-mini.jpg" />
       <div class="body">
         <p class="brand">Paul Cocksedge Studio</p>
@@ -465,7 +515,7 @@
       </div>
     </article>
 
-    <article class="card" style="margin-top:1.5rem;">
+    <article class="card" style="margin-top:1.5rem;" data-category="Tools" data-tags="bit, screw, magnetic, drill, driver">
       <img class="shot" alt="Norske magnetic bit holder with screw guide sleeve" src="images/magnetic-bit-sleeve.jpg" />
       <div class="body">
         <p class="brand">Norske</p>
@@ -480,7 +530,7 @@
       </div>
     </article>
 
-    <article class="card" style="margin-top:1.5rem;">
+    <article class="card" style="margin-top:1.5rem;" data-category="Tea" data-tags="tea, gaiwan, gongfu, koi, teaware, teapot">
       <img class="shot" alt="McDonald's Zhongshan and Zhuhai limited koi tea set in its octagonal gift box" src="images/mcdonalds-koi-tea-set.jpg" />
       <div class="body">
         <p class="brand">McDonald&#39;s China (Zhongshan &amp; Zhuhai limited)</p>
@@ -495,7 +545,7 @@
       </div>
     </article>
 
-    <article class="card" style="margin-top:1.5rem;">
+    <article class="card" style="margin-top:1.5rem;" data-category="Tools" data-tags="ruler, caliper, measuring, desk">
       <img class="shot" alt="Craighill Metrolog aluminum telescoping desk ruler" src="images/craighill-metrolog-ruler.jpg" />
       <div class="body">
         <p class="brand">Craighill</p>
@@ -510,7 +560,7 @@
       </div>
     </article>
 
-    <article class="card" style="margin-top:1.5rem;">
+    <article class="card" style="margin-top:1.5rem;" data-category="Kitchen" data-tags="hot sauce, peppers, spicy, hot salt, chili, grinder">
       <img class="shot" alt="Firecracker Farm Double Barrel stainless steel push grinders with hot salt" src="images/firecracker-double-barrel.jpg" />
       <div class="body">
         <p class="brand">Firecracker Farm</p>
@@ -525,7 +575,7 @@
       </div>
     </article>
 
-    <article class="card" style="margin-top:1.5rem;">
+    <article class="card" style="margin-top:1.5rem;" data-category="Tech" data-tags="ssd, storage, games, usb4, drive, portable">
       <img class="shot" alt="Samsung 1TB P7 USB4 Portable SSD" src="images/samsung-p7-1tb.jpg" />
       <div class="body">
         <p class="brand">Samsung</p>
@@ -540,7 +590,15 @@
       </div>
     </article>
 
-    <article class="card" style="margin-top:1.5rem;" id="amazon-gift-card">
+
+    <section class="interests is-hidden" id="interests" aria-live="polite">
+      <h2 class="section-title">Things Jacob’s into (not on the list)</h2>
+      <p class="section-lede">These aren’t official wishlist items, but they match things he likes.</p>
+      <div id="interest-cards"></div>
+    </section>
+    <p class="empty" id="empty-state">Nothing matches that search. Try another word, or pick a category.</p>
+
+    <article class="card" style="margin-top:1.5rem;" id="amazon-gift-card" data-category="Other" data-tags="amazon, gift card">
       <div class="shot" role="img" aria-label="Amazon gift card" style="display:flex;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(135deg,#232f3e,#37475a);color:#fff;min-height:200px;font-family:inherit;">
         <div style="font-size:2rem;font-weight:700;letter-spacing:.02em;">amazon</div>
         <div style="width:5rem;height:4px;background:#ff9900;border-radius:0 0 50% 50%;margin:.2rem 0 .6rem;"></div>
@@ -562,5 +620,166 @@
     <p class="note">More gifts can be added to this list anytime.</p>
     <footer>Share this page with anyone shopping for Jacob.</footer>
   </div>
+
+<script>
+(function () {
+  var searchInput = document.getElementById('gift-search');
+  var chipsEl = document.getElementById('filter-chips');
+  var interestsSec = document.getElementById('interests');
+  var interestsWrap = document.getElementById('interest-cards');
+  var emptyEl = document.getElementById('empty-state');
+  var listCards = Array.prototype.slice.call(document.querySelectorAll('.wrap > article.card'));
+  var CHIP_ORDER = ['Kitchen', 'Tea', 'Coffee', 'Tools', '3D printing', 'Grooming', 'Outdoors', 'Fishing', 'Car', 'Tech', 'Home', 'Books'];
+  var interests = [];
+  var category = 'All';
+
+  function norm(s) {
+    return String(s || '').toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, ' ').trim();
+  }
+  function words(s) {
+    return norm(s).split(' ').filter(Boolean);
+  }
+  function haystack(obj) {
+    return norm([obj.category, obj.tags, obj.name, obj.brand, obj.note, obj.extra].join(' '));
+  }
+  function matches(obj, query, cat) {
+    var hay = haystack(obj);
+    if (cat && cat !== 'All') {
+      var c = norm(cat);
+      var inCat = norm(obj.category) === c || (' ' + norm(obj.tags) + ' ').indexOf(' ' + c + ' ') !== -1;
+      if (!inCat) return false;
+    }
+    var ws = words(query);
+    for (var i = 0; i < ws.length; i++) {
+      if (hay.indexOf(ws[i]) === -1) return false;
+    }
+    return true;
+  }
+  function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, function (ch) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+    });
+  }
+  function cardInfo(el) {
+    var title = (el.querySelector('h2') && el.querySelector('h2').textContent) || el.getAttribute('aria-label') || '';
+    var brand = (el.querySelector('.brand') && el.querySelector('.brand').textContent) || '';
+    var note = (el.querySelector('.meta') && el.querySelector('.meta').textContent) || '';
+    return {
+      category: el.getAttribute('data-category') || '',
+      tags: el.getAttribute('data-tags') || '',
+      name: title,
+      brand: brand,
+      note: note,
+      extra: el.id === 'sunshade-card' ? 'SunShade Tundra truck windshield WeatherTech' : ''
+    };
+  }
+  function collectCategories() {
+    var set = {};
+    listCards.forEach(function (el) {
+      var c = el.getAttribute('data-category');
+      if (c && c !== 'Other') set[c] = true;
+      String(el.getAttribute('data-tags') || '').split(',').forEach(function (t) {
+        t = t.trim();
+        if (t === '3d printing' || t === '3D printing') set['3D printing'] = true;
+      });
+    });
+    interests.forEach(function (item) {
+      if (item.category) set[item.category] = true;
+    });
+    var list = CHIP_ORDER.filter(function (c) { return set[c]; });
+    Object.keys(set).forEach(function (c) {
+      if (list.indexOf(c) === -1) list.push(c);
+    });
+    return list;
+  }
+  function renderChips() {
+    var cats = collectCategories();
+    chipsEl.innerHTML = '';
+    ['All'].concat(cats).forEach(function (c) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip';
+      btn.textContent = c;
+      btn.setAttribute('aria-pressed', c === category ? 'true' : 'false');
+      btn.addEventListener('click', function () {
+        category = c;
+        renderChips();
+        applyFilter();
+      });
+      chipsEl.appendChild(btn);
+    });
+  }
+  function renderInterests() {
+    interestsWrap.innerHTML = '';
+    interests.forEach(function (item) {
+      var art = document.createElement('article');
+      art.className = 'card';
+      art.style.marginTop = '1.5rem';
+      art.setAttribute('data-interest-id', item.id || '');
+      art.setAttribute('data-category', item.category || '');
+      art.setAttribute('data-tags', (item.tags || []).join(', '));
+      var img = '';
+      if (item.image) {
+        img = '<img class="shot" alt="' + escapeHtml(item.name) + '" src="' + escapeHtml(item.image) + '" />';
+      }
+      var link = '';
+      if (item.link) {
+        link = '<a class="buy" href="' + escapeHtml(item.link) + '" target="_blank" rel="noopener">Take a look</a>';
+      }
+      art.innerHTML = img +
+        '<div class="body">' +
+        '<span class="tag">Not on the list</span>' +
+        '<p class="brand">' + escapeHtml(item.category || 'Interest') + '</p>' +
+        '<h2>' + escapeHtml(item.name) + '</h2>' +
+        '<p class="meta">' + escapeHtml(item.note) + '</p>' +
+        '<div class="row" style="margin-bottom: 1.1rem;">' +
+        (link ? '<div></div>' + link : '') +
+        '</div></div>';
+      interestsWrap.appendChild(art);
+    });
+  }
+  function applyFilter() {
+    var q = searchInput.value;
+    var listVisible = 0;
+    listCards.forEach(function (el) {
+      var ok = matches(cardInfo(el), q, category);
+      el.classList.toggle('is-hidden', !ok);
+      if (ok) listVisible++;
+    });
+    var interestVisible = 0;
+    Array.prototype.forEach.call(interestsWrap.querySelectorAll('article.card'), function (el) {
+      var id = el.getAttribute('data-interest-id');
+      var item = null;
+      for (var i = 0; i < interests.length; i++) {
+        if (interests[i].id === id) { item = interests[i]; break; }
+      }
+      var obj = item ? {
+        category: item.category,
+        tags: (item.tags || []).join(' '),
+        name: item.name,
+        note: item.note
+      } : cardInfo(el);
+      var ok = matches(obj, q, category);
+      el.classList.toggle('is-hidden', !ok);
+      if (ok) interestVisible++;
+    });
+    var showInterests = interestVisible > 0;
+    interestsSec.classList.toggle('is-hidden', !showInterests);
+    var nothing = listVisible === 0 && interestVisible === 0;
+    emptyEl.classList.toggle('is-visible', nothing);
+  }
+  function init(data) {
+    interests = (data && data.interests) ? data.interests : [];
+    renderInterests();
+    renderChips();
+    applyFilter();
+    searchInput.addEventListener('input', applyFilter);
+  }
+  fetch('data/interests.json')
+    .then(function (res) { if (!res.ok) throw new Error('interests missing'); return res.json(); })
+    .then(init)
+    .catch(function () { init({ interests: [] }); });
+})();
+</script>
 </body>
 </html>
