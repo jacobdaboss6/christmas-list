@@ -270,17 +270,19 @@ class World {
       const bounds = this.stage.boundsOf(gift);
       if (bounds) box.union(bounds);
     }
-    const most = place.width * (this.portrait ? 0.86 : 1);
-    if (box.isEmpty()) return this.framePose(place.target, place.az, place.el, most, place.width * 0.52);
+    if (box.isEmpty()) {
+      return this.framePose(place.target, place.az, place.el, place.width * (this.portrait ? 0.86 : 1), place.width * 0.52);
+    }
     const size = box.getSize(new Vector3());
     const center = box.getCenter(new Vector3());
     const a = degToRad(place.az);
+    const e = degToRad(place.el);
     const span = Math.abs(size.x * Math.cos(a)) + Math.abs(size.z * Math.sin(a));
-    const width = clamp(span * 1.16, place.width * 0.5, most);
-    const target = new Vector3(...place.target);
-    target.x = center.x * 0.75 + target.x * 0.25;
-    target.z = center.z * 0.75 + target.z * 0.25;
-    return this.framePose(target.toArray(), place.az, place.el, width, width * 0.52);
+    const deep = Math.abs(size.x * Math.sin(a)) + Math.abs(size.z * Math.cos(a));
+    const tall = size.y * Math.cos(e) + deep * Math.sin(e);
+    const width = Math.max(span * 1.12, place.width * 0.5);
+    const target = new Vector3(...place.target).lerp(center, 0.8);
+    return this.framePose(target.toArray(), place.az, place.el, width, Math.max(tall * 1.12, width * 0.45));
   }
 
   pose() {
@@ -560,7 +562,13 @@ class World {
       el('span', { class: 'tray-price' }, 'Not on the list'))));
     tray.replaceChildren(el('ul', { 'aria-label': `In ${place.label}` },
       ...place.gifts.map(gift), ...place.elsewhere.map(gift), ...place.interests.map(interest)));
-    tray.firstElementChild.scrollLeft = 0;
+    const row = tray.firstElementChild;
+    row.scrollLeft = 0;
+    row.addEventListener('wheel', (event) => {
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX) || row.scrollWidth <= row.clientWidth) return;
+      event.preventDefault();
+      row.scrollLeft += event.deltaY;
+    }, { passive: false });
   }
 
   fillCard(entry, place) {
@@ -594,6 +602,18 @@ class World {
     card.replaceChildren(scroll, el('div', { class: 'card-foot' }, nav || null, body.action));
     if (!fresh) scroll.scrollTop = old;
     window.applySquircles?.();
+    const more = () => {
+      const overflows = scroll.scrollHeight - scroll.clientHeight > 4;
+      scroll.classList.toggle('has-more', overflows && scroll.scrollTop + scroll.clientHeight < scroll.scrollHeight - 4);
+      if (overflows) scroll.tabIndex = 0;
+      else scroll.removeAttribute('tabindex');
+    };
+    scroll.addEventListener('scroll', more, { passive: true });
+    this.cardWatch?.disconnect();
+    this.cardWatch = new ResizeObserver(more);
+    this.cardWatch.observe(scroll);
+    for (const child of scroll.children) this.cardWatch.observe(child);
+    more();
   }
 
   giftCard(item) {

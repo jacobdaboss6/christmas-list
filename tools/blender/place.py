@@ -202,9 +202,9 @@ def cabin():
     add(H, .5, box("rsill", (.12, 7.4, .10), (5.02, 3.7, F + .05), beam_y))
     for x, y in ((-5, -.02), (5.02, -.02), (5.02, 4.2), (5.02, 7.42)):
         add(K if x < 0 else H, .5, box("post", (.16, .16, 2.6), (x, y, F + 1.3), post, .01, 1))
-    # The apron hangs on this post, beside the island.
-    add(K, .6, box("hookpost", (.14, .14, 2.22), (-1.30, 5.56, F + 1.11), post, .01, 1))
-    add(K, 1, cyl("hook", .007, .075, (-1.30, 5.50, 2.052), mat("iron", "#1b1c1e", .6, .5), 12, .002, rot=(90, 0, 0)))
+    # The apron hangs on this post behind the island, so one view can show every kitchen gift.
+    add(K, .6, box("hookpost", (.14, .14, 2.22), (-1.84, 6.02, F + 1.11), post, .01, 1))
+    add(K, 1, cyl("hook", .007, .075, (-1.84, 5.96, 2.132), mat("iron", "#1b1c1e", .6, .5), 12, .002, rot=(90, 0, 0)))
     add(K, .4, box("beam", (4.3, .13, .18), (-2.85, 2.25, 2.51), beam, .01, 1))
     for y in (2.25, 4.2):
         add(H, .4, box("beam", (5.72, .13, .18), (2.16, y, 2.51), beam, .01, 1))
@@ -406,7 +406,7 @@ def bath(Z):
     wd = wood("vanity", "#7c5233", "#5c3a22", "x", 5, .5)
     add(Z, .9, box("van", (1.50, .50, .56), (.40, 7.13, F + .54), wd))
     add(Z, 3.4, box("vtop", (1.56, .56, .04), (.40, 7.10, L.VANITY - .02),
-                    mottled("marble", "#dcd9cf", "#c5c3bb", 3.5, .3, 8), .005, 2))
+                    mottled("marble", "#b3afa4", "#99968d", 3.5, .3, 8), .005, 2))
     for x in (.02, .78):
         add(Z, .8, box("vd", (.70, .02, .46), (x, 6.87, F + .54), wd, .004, 1),
             box("vp", (.12, .02, .012), (x, 6.85, F + .70), brass, .003, 1))
@@ -422,7 +422,7 @@ def bath(Z):
     add(Z, 1.2, move_all(mirror, loc=(.40, 7.385, F + 1.62)))
     for x in (-.22, 1.02):
         add(Z, 1, cyl("sc", .045, .17, (x, 7.31, F + 1.55), glow("sconce", "#ffe0b0", 4), 20, .01))
-        light("POINT", (x, 7.14, F + 1.64), 11, LAMP, .06)
+        light("POINT", (x, 7.14, F + 1.64), 5.5, LAMP, .06)
     add(Z, 1, box("towel", (.34, .03, .42), (-.63, 6.30, F + .86), mottled("towel", "#d8c9a4", "#cbb98f", 40, 1),
                   .01, 1, rot=(0, 0, 90)))
     light("POINT", (.4, 6.0, F + 2.0), 9, LAMP, .15)
@@ -726,8 +726,13 @@ def carport():
     add(Z, .4, box("cp", (.16, .16, 2.75), (5.6, 16.35, 1.375), post, .01, 1))
     add(Z, 1.5, move_all(truck.build(), loc=(3.4, 10.2, .08)))
     for x, y in ((1.28, 11.1), (5.52, 11.1), (1.28, 14.6)):
-        light("POINT", (x, y, 2.55), 34, LAMP, .10)
-        add("plants", 1, cyl("cl", .05, .10, (x, y, 2.58), glow("bulb_big", "#ffd9a0", 12), 12, .01))
+        light("POINT", (x, y, 2.46), 34, LAMP, .10)
+        dome = lathe("dome", [(.016, .150), (.030, .145), (.060, .105), (.120, .030), (.135, 0), (.129, 0),
+                              (.113, .030), (.055, .098), (.016, .120)], mat("barn_lamp", "#24372c", rough=.45), 28, 60)
+        add("plants", 1, move(dome, (x, y, 2.50)), cyl("neck", .012, .10, (x, y, 2.64), mat("iron", "#1b1c1e"), 10),
+            lathe("cbulb", [(0, -.020), (.022, -.012), (.030, .012), (.020, .040), (0, .048)],
+                  glow("bulb_big", "#ffd9a0", 12), 14, 60))
+        move(ZONES["plants"][-1][0], (x, y, 2.53))
     light("AREA", (3.4, 8.9, 3.6), 70, "#ffd7a6", 1.6, (38, 0, 0))
     bulbs([(1.12, 9.9, 2.96), (3.4, 9.9, 2.96), (5.68, 9.9, 2.96)], sag=.18, step=.20)
 
@@ -779,15 +784,24 @@ def dock(Z):
                 cyl("pcap", .088, .02, (2.45 + s * .88, y, .70), mat("pilecap", "#b9ad92", rough=.8), 14, .004))
     # Interest: Arizona bass fishing. Unbranded tackle, a baitcaster on a rod, and a cooler.
     tb, tl = mat("tackle", "#2f4d40", rough=.5), mat("tackle_l", "#d4a84b", rough=.5)
+    metal = mat("tool_steel", "#8a8f92", .8, .4)
     tk = [box("t", (.42, .22, .17), (0, 0, .085), tb, .015, 2),
-          box("tr1", (.40, .12, .035), (0, .15, .215), tl, .005, 1),
-          box("tr2", (.40, .12, .035), (0, .24, .275), tl, .005, 1),
-          box("tlid", (.42, .03, .23), (0, .36, .30), tb, .012, 2, rot=(-18, 0, 0))]
+          box("tr1", (.40, .12, .035), (0, -.030, .208), tl, .005, 1),
+          box("tr2", (.40, .12, .035), (0, .052, .264), tl, .005, 1),
+          box("tlid", (.42, .03, .23), (0, .155, .285), tb, .012, 2, rot=(-18, 0, 0)),
+          box("latch", (.070, .012, .052), (0, -.114, .140), metal, .003, 1),
+          tube("handle", [(-.070, .196, .392), (-.066, .205, .424), (0, .208, .432), (.066, .205, .424), (.070, .196, .392)],
+               .0065, metal, 8, smooth=4)]
+    for s in (1, -1):  # folding arms carry the trays from the box up to the lid
+        for dy in (0, .034):
+            arm = [(-.060 + dy, .150), (-.046 + dy, .208), (.036 + dy, .264), (.118 + dy * .6, .300)]
+            tk.append(tube("arm", [(s * .2145, y, z) for y, z in arm], .0042, metal, 6))
+            tk += [cyl("pivot", .0078, .008, (s * .2110, y, z), metal, 12, .001, rot=(0, 90 * s, 0)) for y, z in arm]
     for i in range(7):
         c = ("#c4201a", "#e0a01a", "#3f8f86", "#e4e0cf", "#7a3f86")[i % 5]
         lure = tube("lure", [(-.034, 0, 0), (-.012, 0, .004), (.014, 0, .003), (.034, 0, 0)],
                     [.003, .0085, .0075, .0025], mat("lure" + c, c, rough=.25, coat=.5), 10)
-        tk.append(move(lure, (-.15 + i * .05, .15 + (i % 2) * .09, .242 + (i % 2) * .060), (0, 0, 70)))
+        tk.append(move(lure, (-.15 + i * .05, -.030 + (i % 2) * .082, .235 + (i % 2) * .056), (0, 0, 70)))
     add(Z, 2.4, move_all(tk, loc=(2.12, -9.25, .24), rot=(0, 0, 18)))
     rod, cork = mat("rod", "#1d2a2a", .3, .3), mottled("cork", "#b98d5c", "#a37848", 60, .9)
     reel, iron = mat("reel", "#2b2e33", .6, .35), mat("tool_steel", "#8a8f92", .8, .4)

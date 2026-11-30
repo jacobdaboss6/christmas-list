@@ -17,7 +17,7 @@ ITEMS = {
     "jbprince-kunz": (-3.24, 4.97, ISLAND, 12, "kitchen"),
     "loeff-lee-kunz": (-2.84, 4.97, ISLAND, 28, "kitchen"),
     "firecracker-double-barrel": (-2.54, 5.02, ISLAND, 24, "kitchen"),
-    "apron": (-1.30, 5.425, 1.06, 10, "kitchen"),
+    "apron": (-1.84, 5.885, 1.14, 10, "kitchen"),
     "groundd": (-4.66, 1.72, COFFEE, 58, "coffee"),
     "orange-sunset": (-4.72, 2.04, COFFEE, 48, "coffee"),
     "bottlecup": (-4.64, 2.34, COFFEE, 46, "coffee"),

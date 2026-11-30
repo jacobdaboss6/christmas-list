@@ -213,9 +213,11 @@ html.in-world .view-switch {
   text-align: center;
   text-shadow: 0 1px 3px rgba(5, 12, 18, 0.95), 0 2px 14px rgba(5, 12, 18, 0.9);
   pointer-events: none;
+  opacity: 0;
   transition: opacity 500ms linear;
 }
-#world-hint.is-done { opacity: 0; }
+.world.is-ready #world-hint { opacity: 1; }
+.world #world-hint.is-done { opacity: 0; }
 
 /* ---------- place ---------- */
 
@@ -308,6 +310,12 @@ html.in-world .view-switch {
   scrollbar-width: thin;
   scrollbar-color: rgba(183, 196, 186, 0.45) transparent;
 }
+.card-scroll.has-more {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 44px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 44px), transparent);
+}
+.card-scroll:has(+ .card-foot:empty) { padding-bottom: 18px; }
+.world .card-scroll:focus-visible { outline: 2px solid var(--gold); outline-offset: -4px; border-radius: 18px; }
 .card-head { display: flex; gap: 14px; }
 .card-photo { flex: none; width: 108px; height: 108px; overflow: hidden; border-radius: 12px; background: #fff; }
 .card-photo img { display: block; width: 100%; height: 100%; object-fit: contain; }
@@ -354,6 +362,13 @@ html.in-world .view-switch {
 #world-tray .tray-item:focus-visible { outline-offset: 2px; }
 .world-label:focus-visible { outline: none; }
 .world-label:focus-visible::before { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+@media (hover: hover) and (pointer: fine) {
+  #world-tray ul { scrollbar-width: thin; scrollbar-color: rgba(183, 196, 186, 0.6) rgba(16, 32, 24, 0.7); }
+  #world-tray ul::-webkit-scrollbar { display: block; height: 10px; }
+  #world-tray ul::-webkit-scrollbar-track { border-radius: 999px; background: rgba(16, 32, 24, 0.7); }
+  #world-tray ul::-webkit-scrollbar-thumb { border-radius: 999px; background: rgba(183, 196, 186, 0.6); }
+}
 
 @media (hover: hover) {
   .world-label:hover::before, .tray-item:hover, .round:hover { background: var(--pressed); }

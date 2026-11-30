@@ -317,7 +317,7 @@ export class Stage {
 
   environment(place) {
     if (!this.envs.has(place)) {
-      this.envs.set(place, this.decodeEnvironment(`${ASSETS}env/${place}.webp`, OPEN_AIR.has(place) ? 0.75 : 0.4).catch(() => null));
+      this.envs.set(place, this.decodeEnvironment(`${ASSETS}env/${place}.webp`, OPEN_AIR.has(place) ? 0.7 : 0.14).catch(() => null));
     }
     return this.envs.get(place);
   }
@@ -364,7 +364,7 @@ export class Stage {
     const target = this.pmrem.fromEquirectangular(map);
     map.dispose();
     // Like a camera's exposure: brighten gifts in dim corners, and leave well-lit ones alone.
-    target.boost = MathUtils.clamp((0.4 * w * h) / total, 0.95, 2.1);
+    target.boost = MathUtils.clamp((0.5 * w * h) / total, 1.1, 2.3);
     return target;
   }
 
