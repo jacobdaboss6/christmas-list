@@ -71,6 +71,11 @@ class World {
       onFirstMove: () => this.ui.hint.classList.add('is-done'),
     });
     this.rig.reducedMotion = this.motion.matches;
+    this.stage.onPrint = (item) => {
+      if (item.place !== this.route.place) return;
+      if (!this.route.item) this.makeDots(this.placeOf(item.place));
+      this.rig.reframe(this.pose());
+    };
     this.stage.calm = () => new Promise((resolve) => {
       const check = () => (this.rig.flight ? setTimeout(check, 50) : resolve());
       check();

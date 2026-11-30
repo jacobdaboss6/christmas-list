@@ -19,7 +19,9 @@ Opening `index.html` by double-clicking it will not work, because browsers block
 that way.
 
 To try it on an iPhone on the same Wi-Fi, use the computer's network name or IP address in place of
-`localhost`.
+`localhost`. Add `?stats` to the end of the address to see the real frame rate while you drag.
+
+Pictures of the old and new pages are in [`screenshots/`](screenshots/).
 
 ## Use it
 
@@ -36,7 +38,7 @@ To try it on an iPhone on the same Wi-Fi, use the computer's network name or IP 
 Edit `index.html` and `data/interests.json` as `CONTRIBUTING.md` explains. The world reads both each
 time it opens, so names, prices, notes and links match the list.
 
-- A new gift with no 3D model appears in its category's place as a printed photo.
+- A new gift with no 3D model stands in its category's place as a framed photo.
 - A new interest appears in its category's place.
 - If a gift is removed from the list, its card and label go away, but its baked shadow and stand-in
   stay until the scene is baked again.
@@ -65,4 +67,18 @@ uv venv --python 3.13 .world-work/env && uv pip install --python .world-work/env
 Then, from the repo folder, run `tools/blender/build_products.py`, and run `tools/blender/bake.py`
 once for each stage listed at the top of that file. Finish with `npm run pack` in `tools/`.
 
+After changing a model, run `tools/blender/check_faces.py` to find surfaces that would be missing in
+a browser. To remake the loading images, run `node capture.mjs posters` in `tools/`. It uses the
+Chrome already on the computer, with a temporary empty profile.
+
 The product models are hand-built approximations based on the photos. They are not official CAD.
+
+## Not done yet
+
+- **It has not been tested in Safari on a real iPhone.** It held 60fps in desktop Chrome on a Mac at
+  iPhone resolution, but that does not prove it will on a phone.
+- VoiceOver has not been tested.
+- Two models are over the 250 KB target: the Koi tea set (343 KB) and the Klein set (254 KB).
+- The scenery is simpler than the gifts, especially the truck, cacti and rocks.
+
+`NOTES-claude.md` has the decisions, test results and questions for Jacob.

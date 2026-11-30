@@ -52,6 +52,7 @@ export class Stage {
     this.recent = [];
     this.time = { value: 0 };
     this.onChange = () => {};
+    this.onPrint = () => {}; // a photo print was added, so the view may need to widen
     this.calm = async () => {}; // main.js resolves this once the camera stops
   }
 
@@ -418,6 +419,7 @@ export class Stage {
     this.scene.add(group);
     if (item.option) this.setOption(item.id, item.option);
     for (const mesh of this.proxies[item.id] || []) mesh.visible = false;
+    if (!item.spot) this.onPrint(item);
     this.onChange();
   }
 
@@ -487,10 +489,25 @@ export class Stage {
       photo.position.z = 0.002;
       print.add(photo);
     }
+    // Stand it on the same surface as the other gifts, just past the one furthest to the right.
     const a = (place.az * Math.PI) / 180;
-    const side = place.width * (0.30 - index * 0.2);
-    print.position.set(place.target[0] + Math.cos(a) * side, place.target[1] + h * 0.6, place.target[2] - Math.sin(a) * side);
-    print.rotation.y = a;
+    const across = new Vector3(Math.cos(a), 0, -Math.sin(a));
+    const others = new Box3();
+    for (const [id, spot] of Object.entries(this.layout.items)) {
+      if (spot.place === item.place && this.bounds.has(id)) others.union(this.bounds.get(id));
+    }
+    const middle = new Vector3(...place.target);
+    let floor = middle.y - h * 0.6;
+    let reach = 0;
+    if (!others.isEmpty()) {
+      others.getCenter(middle);
+      const size = others.getSize(new Vector3());
+      floor = others.min.y;
+      reach = (size.x * Math.abs(across.x) + size.z * Math.abs(across.z)) / 2 + h * 0.62;
+    }
+    print.position.copy(middle).addScaledVector(across, reach + index * h * 1.25);
+    print.position.y = floor + h * 0.56;
+    print.rotation.set(-0.12, a, 0, 'YXZ'); // leans back slightly
     print.updateMatrixWorld(true);
     this.bounds.set(item.id, new Box3().setFromObject(print));
     return print;

@@ -65,6 +65,7 @@ export class Rig {
     }
     const zoom = this.home ? this.view.dist / this.home.dist : 1;
     this.home = pose;
+    if (pose.mode !== 'map') this.view.target.copy(pose.target);
     this.view.dist = pose.dist * zoom;
     for (const key of ['fov', 'ox', 'oy']) this.view[key] = pose[key];
     this.apply();
