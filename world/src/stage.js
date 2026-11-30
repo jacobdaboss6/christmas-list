@@ -456,7 +456,7 @@ export class Stage {
     group.updateMatrixWorld(true);
     await this.renderer.compileAsync(group, this.camera, this.scene);
     if (this.models.has(item.id) || !this.recent.includes(item.place)) return;
-    this.models.set(item.id, { group, place: item.place, print: !item.spot });
+    this.models.set(item.id, { group, place: item.place });
     this.scene.add(group);
     if (item.option) this.setOption(item.id, item.option);
     for (const mesh of this.proxies[item.id] || []) mesh.visible = false;
@@ -515,41 +515,25 @@ export class Stage {
     material.customProgramCacheKey = () => 'clear-plastic';
   }
 
-  // A gift that has no model yet stands in its place as a framed photo.
+  // A gift that has no model yet stands in its place as a framed photo, on a spot chosen in layout.py.
   async photoPrint(item) {
-    const place = this.layout.places[item.place];
-    const index = [...this.models.values()].filter((m) => m.print && m.place === item.place).length;
-    const src = item.card.querySelector('img.shot')?.getAttribute('src');
-    const h = place.width * 0.17;
     const print = new Group();
-    const paper = new Mesh(new PlaneGeometry(h * 1.12, h * 1.12), new MeshBasicMaterial({ color: new Color(0xf4efe6), toneMapped: false, side: DoubleSide }));
+    const { size, turn, spots } = this.layout.prints[item.place];
+    const spot = spots[item.printIndex];
+    if (!spot) return print; // Out of room. The gift is still in the row and on its card.
+    const paper = new Mesh(new PlaneGeometry(size * 1.12, size * 1.12), new MeshBasicMaterial({ color: new Color(0xf4efe6), toneMapped: false, side: DoubleSide }));
+    paper.position.y = size * 0.56;
     print.add(paper);
+    const src = item.card.querySelector('img.shot')?.getAttribute('src');
     if (src) {
       const map = await this.textures.loadAsync(src);
       map.colorSpace = SRGBColorSpace;
-      const photo = new Mesh(new PlaneGeometry(h, h), new MeshBasicMaterial({ map, toneMapped: false }));
-      photo.position.z = 0.002;
+      const photo = new Mesh(new PlaneGeometry(size, size), new MeshBasicMaterial({ map, toneMapped: false }));
+      photo.position.set(0, size * 0.56, 0.002);
       print.add(photo);
     }
-    // Stand it on the same surface as the other gifts, just past the one furthest to the right.
-    const a = (place.az * Math.PI) / 180;
-    const across = new Vector3(Math.cos(a), 0, -Math.sin(a));
-    const others = new Box3();
-    for (const [id, spot] of Object.entries(this.layout.items)) {
-      if (spot.place === item.place && this.bounds.has(id)) others.union(this.bounds.get(id));
-    }
-    const middle = new Vector3(...place.target);
-    let floor = middle.y - h * 0.6;
-    let reach = 0;
-    if (!others.isEmpty()) {
-      others.getCenter(middle);
-      const size = others.getSize(new Vector3());
-      floor = others.min.y;
-      reach = (size.x * Math.abs(across.x) + size.z * Math.abs(across.z)) / 2 + h * 0.62;
-    }
-    print.position.copy(middle).addScaledVector(across, reach + index * h * 1.25);
-    print.position.y = floor + h * 0.56;
-    print.rotation.set(-0.12, a, 0, 'YXZ'); // leans back slightly
+    print.position.fromArray(spot);
+    print.rotation.set(-0.12, (turn * Math.PI) / 180, 0, 'YXZ'); // leans back a little from its bottom edge
     print.updateMatrixWorld(true);
     this.bounds.set(item.id, new Box3().setFromObject(print));
     return print;

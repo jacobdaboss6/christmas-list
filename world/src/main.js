@@ -269,7 +269,7 @@ class World {
   }
 
   // Frame the gifts that are here. Measures where every corner of every gift appears from this
-  // camera angle, so there is no wasted space and nothing is cut off.
+  // camera angle, so every gift fits without wasting much space.
   placePose(place) {
     const boxes = place.gifts.map((gift) => this.stage.boundsOf(gift)).filter(Boolean);
     if (!boxes.length) {
@@ -292,8 +292,8 @@ class World {
       }
     }
     const target = origin.addScaledVector(right, (x0 + x1) / 2).addScaledVector(up, (y0 + y1) / 2);
-    // Closer parts look bigger than this flat measurement, so leave a margin. Small groups keep some room around them.
-    const width = Math.max((x1 - x0) * 1.14, place.width * 0.5);
+    // Closer parts look bigger than this flat measurement, so leave a margin, mostly at the sides. Small groups keep some room around them.
+    const width = Math.max((x1 - x0) * 1.24, place.width * 0.5);
     return this.framePose(target.toArray(), place.az, place.el, width, Math.max((y1 - y0) * 1.14, width * 0.3));
   }
 

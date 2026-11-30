@@ -51,6 +51,13 @@ export async function readList(layout) {
     const category = card.dataset.category || 'Other';
     items.set(slug, { id: slug, kind: 'item', card, category, place: spot?.place || placeFor(category), spot });
   }
+  // Gifts with no model stand as photos. Their spots are fixed here, so loading order cannot mix them up.
+  const used = {};
+  for (const item of items.values()) {
+    if (item.spot) continue;
+    item.printIndex = used[item.place] || 0;
+    used[item.place] = item.printIndex + 1;
+  }
   for (const pair of PAIRS) {
     if (pair.every((id) => items.has(id) && readCard(items.get(id).card).tag)) {
       for (const id of pair) items.get(id).pair = pair;

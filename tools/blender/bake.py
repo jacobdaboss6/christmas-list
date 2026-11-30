@@ -527,6 +527,7 @@ def layout_json():
         "places": {k: dict(label=v[0], category=v[1], target=three(v[2]), az=v[3], el=v[4], width=v[5],
                            anchor=three(L.ANCHORS[k])) for k, v in L.PLACES.items()},
         "items": {k: dict(pos=three(v[:3]), turn=v[3], place=v[4]) for k, v in L.ITEMS.items()},
+        "prints": {k: dict(size=v[0], turn=v[1], spots=[three(p) for p in v[2]]) for k, v in L.PRINTS.items()},
         "interests": {k: dict(place=v[0], target=three(v[1]), width=v[2]) for k, v in L.INTERESTS.items()},
     }
     with open(os.path.join(OUT, "layout.json"), "w") as f:
