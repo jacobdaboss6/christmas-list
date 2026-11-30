@@ -171,6 +171,7 @@ html.in-world .view-switch {
   position: absolute;
   top: 0;
   left: 0;
+  min-width: 48px; /* Short names such as Tea still need a full-size touch area. */
   min-height: 44px;
   padding: 0;
   border: 0;
