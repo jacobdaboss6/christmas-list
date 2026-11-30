@@ -11,7 +11,7 @@ def campfire():
     """Happy Caveman Campfire: a twisted glowing column on folding sheet-metal legs."""
     z = mat("cave_zinc", "#9aa3aa", .85, .42)
     dark = mat("cave_dark", "#2b2d30", .7, .5)
-    glow = mat("cave_glow", "#5a0f08", 0, .6, emit="#ff3a1a", emit_strength=5.5)
+    glow = mat("cave_glow", "#5a0f08", 0, .6, emit="#ff3a1a", emit_strength=2.2)
     parts, n, rows = [], 48, 56
     H0, H1, rad = .315, .915, .0385
     v, f = [], []
@@ -33,7 +33,7 @@ def campfire():
         for x in range(64):
             s = .5 + .5 * math.cos((x / 64) * 8 * math.pi - t * 8.4)
             k = (.62 + .38 * s) * (.72 + .28 * math.sin(min(1, t * 1.6) * math.pi / 2)) * (1 if t < .9 else 1 - (t - .9) * 3)
-            px[x, y] = (int(255 * min(1, k * 1.05)), int(112 * k ** 2.2), int(78 * k ** 2.6))
+            px[x, y] = (int(255 * min(1, k * 1.05)), int(84 * k ** 2.2), int(34 * k ** 2.6))
     path = save(ramp, "cave_ramp")
     nt = glow.node_tree
     b = next(q for q in nt.nodes if q.type == "BSDF_PRINCIPLED")
@@ -97,7 +97,7 @@ def paper_tex(name, size=512, seed=12):
 def shade_lamp():
     """Paul Cocksedge Shade: a paper cone hanging on three fine wires. Hangs down from z=height."""
     tex = paper_tex("washi")
-    m = mat("washi", "#f6ead2", rough=.9, image=tex, double=True, emit="#ffdca0", emit_strength=1.5)
+    m = mat("washi", "#f6ead2", rough=.9, image=tex, double=True, emit="#ffdca0", emit_strength=.62)
     nt = m.node_tree
     b = next(q for q in nt.nodes if q.type == "BSDF_PRINCIPLED")
     img = next(q for q in nt.nodes if q.type == "TEX_IMAGE")
