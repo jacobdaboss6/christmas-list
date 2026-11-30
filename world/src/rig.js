@@ -232,6 +232,8 @@ export class Rig {
     };
     el.addEventListener('pointerup', end);
     el.addEventListener('pointercancel', end);
+    // iOS can take a touch away mid-drag, for example during a system gesture.
+    el.addEventListener('lostpointercapture', end);
 
     el.addEventListener('wheel', (event) => {
       event.preventDefault();

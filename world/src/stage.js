@@ -51,6 +51,7 @@ export class Stage {
     this.recent = [];
     this.time = { value: 0 };
     this.onChange = () => {};
+    this.calm = async () => {}; // main.js resolves this once the camera stops
   }
 
   resize(w, h) {
@@ -302,6 +303,7 @@ export class Stage {
     zone.loading = true;
     try {
       const map = await this.texture(`${ASSETS}zones/${name}.webp`);
+      await this.calm();
       this.renderer.initTexture(map);
       zone.high = map;
       zone.material.map = map;
@@ -350,6 +352,7 @@ export class Stage {
     map.colorSpace = LinearSRGBColorSpace;
     map.minFilter = map.magFilter = LinearFilter;
     map.needsUpdate = true;
+    await this.calm();
     const target = this.pmrem.fromEquirectangular(map);
     map.dispose();
     return target;
@@ -396,7 +399,12 @@ export class Stage {
     } else {
       group.add(await this.photoPrint(item));
     }
-    this.models.set(item.id, { group, place: item.place });
+    // Downloading can overlap a camera flight. Compiling materials would make it stutter.
+    await this.calm();
+    group.updateMatrixWorld(true);
+    await this.renderer.compileAsync(group, this.camera, this.scene);
+    if (this.models.has(item.id) || !this.recent.includes(item.place)) return;
+    this.models.set(item.id, { group, place: item.place, print: !item.spot });
     this.scene.add(group);
     if (item.option) this.setOption(item.id, item.option);
     for (const mesh of this.proxies[item.id] || []) mesh.visible = false;

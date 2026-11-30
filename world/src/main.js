@@ -68,6 +68,10 @@ class World {
       onFirstMove: () => this.ui.hint.classList.add('is-done'),
     });
     this.rig.reducedMotion = this.motion.matches;
+    this.stage.calm = () => new Promise((resolve) => {
+      const check = () => (this.rig.flight ? setTimeout(check, 50) : resolve());
+      check();
+    });
     this.motion.addEventListener?.('change', () => {
       this.stage.reducedMotion = this.rig.reducedMotion = this.motion.matches;
       this.dirty = true;
@@ -308,7 +312,7 @@ class World {
     requestAnimationFrame(this.loop);
     const dt = Math.min(0.05, (now - (this.last || now)) / 1000);
     this.last = now;
-    if (document.hidden || !this.size || this.ui.root.offsetParent === null && getComputedStyle(this.ui.root).display === 'none') return;
+    if (document.hidden || !this.size || !document.documentElement.classList.contains('in-world')) return;
     const moved = this.rig.update(now, dt);
     // Water and fire run at half speed, and only where you can see them.
     const alive = !this.motion.matches && ['map', 'fishing', 'outdoors'].includes(this.route.place || 'map');
