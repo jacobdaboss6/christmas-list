@@ -111,35 +111,62 @@ def tiles(name, c1, c2, plane="xz", w=0.15, h=0.075, grout="#b9b2a4", rough=0.25
     return m
 
 
-def ground(name="desert"):
-    """Decomposed granite, gravel and darker damp sand by the water."""
-    if name in _mats:
-        return _mats[name]
-    m, nt, b, tc = _base(name, 0.95)
+def _sand(nt, tc):
+    """Decomposed granite and gravel, with darker damp sand by the water."""
     v = _map(nt, tc)
     big = _ramp(nt, _noise(nt, v, .32, 5), [(0.32, "#8a6a4c"), (0.5, "#a58360"), (0.7, "#b99873")])
     grit = _ramp(nt, _noise(nt, v, 16, 8, .72), [(0.34, "#6d645b"), (0.6, "#ffffff")])
-    col = _mul(nt, big, grit, .75)
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(tc.outputs["Object"], sep.inputs[0])
-    wet = nt.nodes.new("ShaderNodeMapRange")
-    wet.inputs["From Min"].default_value = -0.16
-    wet.inputs["From Max"].default_value = 0.02
-    nt.links.new(sep.outputs["Z"], wet.inputs["Value"])
-    damp = _ramp(nt, wet.outputs[0], [(0.0, "#4a3f36"), (1.0, "#ffffff")])
-    nt.links.new(_mul(nt, col, damp, 1), b.inputs["Base Color"])
-    return m
+    wet = _range(nt, sep.outputs["Z"], -0.16, 0.02)
+    damp = _ramp(nt, wet, [(0.0, "#4a3f36"), (1.0, "#ffffff")])
+    return _mul(nt, _mul(nt, big, grit, .75), damp, 1)
 
 
-def strata(name="strata"):
-    """Banded red rock for the cliffs."""
-    if name in _mats:
-        return _mats[name]
-    m, nt, b, tc = _base(name, 0.95)
+def _rock(nt, tc):
+    """Banded red rock."""
     bands = _noise(nt, _map(nt, tc, (.02, .02, .75)), 2.2, 5, .6)
     col = _ramp(nt, bands, [(0.28, "#5a3428"), (0.42, "#8f563b"), (0.54, "#b0764e"), (0.7, "#744432")])
     grit = _ramp(nt, _noise(nt, _map(nt, tc), 2.4, 8, .7), [(0.3, "#6f6a66"), (0.65, "#ffffff")])
-    nt.links.new(_mul(nt, col, grit, .7), b.inputs["Base Color"])
+    return _mul(nt, col, grit, .7)
+
+
+def _range(nt, value, lo, hi):
+    r = nt.nodes.new("ShaderNodeMapRange")
+    r.interpolation_type = "SMOOTHSTEP"
+    r.inputs["From Min"].default_value = lo
+    r.inputs["From Max"].default_value = hi
+    nt.links.new(value, r.inputs["Value"])
+    return r.outputs[0]
+
+
+def terrain(name="terrain"):
+    """Sand on flat ground and rock on steep ground behind the property, blended with a ragged edge."""
+    if name in _mats:
+        return _mats[name]
+    m, nt, b, tc = _base(name, 0.95)
+    geo, sn, so = (nt.nodes.new(t) for t in ("ShaderNodeNewGeometry", "ShaderNodeSeparateXYZ", "ShaderNodeSeparateXYZ"))
+    nt.links.new(geo.outputs["Normal"], sn.inputs[0])
+    nt.links.new(tc.outputs["Object"], so.inputs[0])
+
+    def math2(op, p, q):
+        n = nt.nodes.new("ShaderNodeMath")
+        n.operation = op
+        for i, val in enumerate((p, q)):
+            if isinstance(val, (int, float)):
+                n.inputs[i].default_value = val
+            else:
+                nt.links.new(val, n.inputs[i])
+        return n.outputs[0]
+
+    ragged = math2("MULTIPLY", math2("SUBTRACT", _noise(nt, _map(nt, tc), 1.1, 7, .65), 0.5), 0.34)
+    steep = _range(nt, math2("ADD", math2("SUBTRACT", 1.0, sn.outputs["Z"]), ragged), 0.02, 0.14)
+    behind = _range(nt, math2("ADD", so.outputs["Y"], math2("MULTIPLY", ragged, 14.0)), 17.5, 25.0)
+    mix = nt.nodes.new("ShaderNodeMixRGB")
+    nt.links.new(math2("MULTIPLY", steep, behind), mix.inputs["Fac"])
+    nt.links.new(_sand(nt, tc), mix.inputs[1])
+    nt.links.new(_rock(nt, tc), mix.inputs[2])
+    nt.links.new(mix.outputs[0], b.inputs["Base Color"])
     return m
 
 

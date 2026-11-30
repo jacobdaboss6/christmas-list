@@ -4,11 +4,19 @@ Built around its own origin: nose toward -Y, wheels on z=0, centred on x=0.
 """
 from lib import *  # noqa: F401,F403
 
-# Glass outlines as (x, y, z) corners on the driver (+X) side: bottom-rear, bottom-front, top-front, top-rear.
+# Cab cross-sections: (height, front y, rear y, half width)
+CAB = [(1.200, 1.90, 4.14, .955), (1.215, 1.915, 4.13, .950), (1.50, 2.270, 4.07, .885), (1.80, 2.665, 3.99, .800),
+       (1.875, 2.800, 3.93, .770), (1.925, 2.980, 3.80, .690), (1.948, 3.200, 3.60, .520)]
+
+# Side window corners as (y, z): bottom-rear, bottom-front, top-front, top-rear.
 SIDES = {
-    "front": [(.905, 3.06, 1.21), (.905, 2.16, 1.19), (.765, 2.74, 1.80), (.765, 3.05, 1.83)],
-    "rear": [(.905, 4.06, 1.22), (.905, 3.16, 1.21), (.765, 3.15, 1.83), (.765, 3.92, 1.82)],
+    "front": [(3.06, 1.235), (2.20, 1.235), (2.74, 1.790), (3.05, 1.800)],
+    "rear": [(4.02, 1.240), (3.16, 1.235), (3.15, 1.800), (3.88, 1.795)],
 }
+
+
+def cab_half_width(z):
+    return float(np.interp(z, [c[0] for c in CAB], [c[3] for c in CAB]))
 
 
 def windshield(u, v, inset=0.0):
@@ -30,12 +38,12 @@ def glass_patch(name, fn, m, nu=20, nv=8, flip=False):
 
 
 def side_fn(key, s, off=0.0):
-    c = [Vector(p) for p in SIDES[key]]
+    """A point on a side window, `off` metres outside the painted cab. Uses the cab's own shape."""
+    c = [Vector((0, *p)) for p in SIDES[key]]
 
     def fn(u, v):
         p = (c[0].lerp(c[1], u)).lerp(c[3].lerp(c[2], u), v)
-        p.x += off + .010 * math.sin(math.pi * v)
-        return (p.x * s, p.y, p.z)
+        return ((cab_half_width(p.z) + off) * s, p.y, p.z)
     return fn
 
 
@@ -65,7 +73,7 @@ def build():
         P.append(box("rib", (.045, 1.46, .012), (-.72 + i * .18, 5.00, .778), trim))
     for wy in (.98, 4.72):
         for s in (1, -1):
-            c = cyl("arch", .455, .34, (s * .83, wy, .405), None, 40, rot=(0, 90 * s, 0))
+            c = cyl("arch", .455, .34, (s * .83, wy, .405), dark, 40, rot=(0, 90 * s, 0))
             tgt = P[0] if wy < 3 else P[1]
             boolean(tgt, c)
             shade(tgt, 28)
@@ -75,10 +83,8 @@ def build():
             P.append(cyl("well", .450, .02, (s * .665, wy, .405), dark, 32, rot=(0, 90 * s, 0)))
             P += wheel(s, wy, rubber, alloy, dark)
     # Cab: pillars and roof as one loft, with the glass laid over it.
-    cab = [(1.200, 1.90, 4.14, .955), (1.215, 1.915, 4.13, .950), (1.50, 2.270, 4.07, .885), (1.80, 2.665, 3.99, .800),
-           (1.875, 2.800, 3.93, .770), (1.925, 2.980, 3.80, .690), (1.948, 3.200, 3.60, .520)]
     rings = []
-    for z, y0, y1, w in cab:
+    for z, y0, y1, w in CAB:
         r = rrect(2 * w, y1 - y0, min(.10, w * .2), 5, 0, (y0 + y1) / 2)
         rings.append([(x, y - (.095 * (1 - (x / w) ** 2) if y < (y0 + y1) / 2 and z < 1.9 else 0), z) for x, y in r])
     P.append(loft("cab", rings, paint, angle=32))
@@ -92,16 +98,16 @@ def build():
         P.append(box("mirror", (.185, .095, .225), (s * 1.135, 2.19, 1.320), trim, .030, 3))
         P.append(tube("step", [(s * .93, 1.62, .36), (s * 1.02, 1.74, .345), (s * 1.02, 4.02, .345), (s * .93, 4.12, .36)],
                       .040, trim, 10, smooth=4))
-        P.append(box("lamp", (.33, .16, .165), (s * .735, .070, .985), mat("lens", "#c9d3d9", 0, .1), .035, 3,
+        P.append(box("lamp", (.33, .16, .165), (s * .735, .070, .985), mat("lens", "#39444b", 0, .1), .035, 3,
                      rot=(0, 0, s * 13)))
-        P.append(box("lampbar", (.27, .03, .024), (s * .735, -.012, 1.030), mat("drl", "#dfe9f2", rough=.3), .006, 2,
+        P.append(box("lampbar", (.27, .03, .024), (s * .735, -.012, 1.030), mat("drl", "#aab6bf", rough=.3), .006, 2,
                      rot=(0, 0, s * 13)))
         P.append(box("fog", (.15, .04, .055), (s * .70, .035, .565), dark, .015, 2, rot=(0, 0, s * 10)))
         P.append(box("tail", (.10, .05, .34), (s * .935, 5.800, 1.02), mat("tail_red", "#5c0f12", rough=.2), .02, 2))
     P.append(box("grille", (1.16, .08, .42), (0, .040, .900), trim, .06, 3))
     for i in range(5):
         P.append(box("slat", (1.04, .03, .026), (0, -.004, .770 + i * .066), mat("slat", "#2a2d30", .5, .4), .008, 1))
-    P.append(box("bumper", (1.84, .17, .22), (0, .045, .575), mat("bumper", "#8b9094", .85, .38), .06, 3))
+    P.append(box("bumper", (1.84, .17, .22), (0, .045, .575), mat("bumper", "#43484c", .85, .38), .06, 3))
     P.append(box("skid", (1.30, .12, .12), (0, .10, .435), trim, .03, 2))
     P.append(box("rbumper", (1.82, .14, .18), (0, 5.88, .60), alloy, .04, 2))
     P.append(box("cowl", (1.56, .13, .014), (0, 1.795, 1.238), trim, .004, 1, rot=(10, 0, 0)))
@@ -112,7 +118,7 @@ def build():
     P.append(glass_patch("ws_back", lambda u, v: windshield(u * 2 - 1, v, .030), black_glass))
     for key in SIDES:
         for s in (1, -1):
-            P.append(glass_patch("sw_back", side_fn(key, s, .020), black_glass, 8, 6, flip=s > 0))
+            P.append(glass_patch("sw_back", side_fn(key, s, .004), black_glass, 8, 8, flip=s > 0))
     return P
 
 
@@ -139,7 +145,7 @@ def glass():
     out = [glass_patch("g_ws", lambda u, v: windshield(u * 2 - 1, v, -.012), g)]
     for key in SIDES:
         for s in (1, -1):
-            out.append(glass_patch("g_side", side_fn(key, s, .034), g, 8, 6, flip=s > 0))
+            out.append(glass_patch("g_side", side_fn(key, s, .022), g, 8, 8, flip=s > 0))
     return out
 
 
@@ -180,7 +186,7 @@ def sunshade():
     kit = []
     for key in SIDES:
         for s in (1, -1):
-            f = side_fn(key, s, .027)
+            f = side_fn(key, s, .013)
             g = (lambda f_: lambda u, v: f_(.03 + .94 * u, .03 + .94 * v))(f)
             side = panel("side", g, 12, 8)
             if s > 0:

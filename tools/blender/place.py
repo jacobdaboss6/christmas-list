@@ -897,18 +897,12 @@ def land():
     ys = axis([(-22, -9, 10), (-9, -2, 40), (-2, 17, 70), (17, 24, 24), (24, 44, 70), (44, 60, 8)])
     nx, ny = len(xs), len(ys)
     v = [(float(x), float(y), height(x, y)) for y in ys for x in xs]
-    f, rock = [], []
+    f = []
     for j in range(ny - 1):
         for i in range(nx - 1):
             a = j * nx + i
-            q = (a, a + 1, a + nx + 1, a + nx)
-            e = [v[k][2] for k in q]
-            f.append(q)
-            rock.append(ys[j] > 20 and max(e) - min(e) > .34 * max(.25, ys[j + 1] - ys[j]))
-    o = mesh_obj("land", v, f, ground(), angle=60)
-    o.data.materials.append(strata())
-    for p, r in zip(o.data.polygons, rock):
-        p.material_index = 1 if r else 0
+            f.append((a, a + 1, a + nx + 1, a + nx))
+    o = mesh_obj("land", v, f, terrain(), angle=89)
     layer = o.data.uv_layers.new(name="Bake")
     for lp in o.data.loops:
         k = lp.vertex_index

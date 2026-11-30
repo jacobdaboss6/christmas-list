@@ -2,7 +2,7 @@
 import {
   AdditiveBlending, BackSide, Box3, BufferAttribute, BufferGeometry, Color, CustomBlending, CustomToneMapping,
   DataTexture, DataUtils, DoubleSide, EquirectangularReflectionMapping, Fog, Group, HalfFloatType, LinearFilter,
-  LinearMipmapLinearFilter, LinearSRGBColorSpace, Mesh, MeshBasicMaterial, MeshStandardMaterial, OneFactor,
+  LinearMipmapLinearFilter, LinearSRGBColorSpace, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, OneFactor,
   OneMinusSrcAlphaFactor, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Points, RGBAFormat, Scene, ShaderChunk,
   ShaderMaterial, SphereGeometry, SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer,
 } from 'three';
@@ -340,6 +340,7 @@ export class Stage {
     const table = new Float32Array(256);
     for (let i = 0; i < 256; i++) table[i] = (2 ** ((i / 255) * top) - 1) / 16;
     const one = DataUtils.toHalfFloat(1);
+    let total = 0;
     const data = new Uint16Array(w * h * 4);
     // Blender centres the picture on -Z. Three.js expects +X, and stores rows from the bottom up.
     for (let y = 0; y < h; y++) {
@@ -347,6 +348,7 @@ export class Stage {
         const from = (y * w + x) * 4;
         const to = ((h - 1 - y) * w + ((x - w / 4 + w) % w)) * 4;
         const luma = table[bytes[from]] * 0.2126 + table[bytes[from + 1]] * 0.7152 + table[bytes[from + 2]] * 0.0722;
+        total += luma * 1.3 + 0.05;
         for (let c = 0; c < 3; c++) {
           data[to + c] = DataUtils.toHalfFloat((luma + (table[bytes[from + c]] - luma) * tint) * 1.3 + 0.05);
         }
@@ -361,6 +363,8 @@ export class Stage {
     await this.calm();
     const target = this.pmrem.fromEquirectangular(map);
     map.dispose();
+    // Like a camera's exposure: brighten gifts in dim corners, and leave well-lit ones alone.
+    target.boost = MathUtils.clamp((0.4 * w * h) / total, 0.95, 2.1);
     return target;
   }
 
@@ -422,9 +426,22 @@ export class Stage {
       if (!node.isMesh) return;
       const material = node.material;
       material.envMap = env?.texture || null;
-      material.envMapIntensity = 1;
+      material.envMapIntensity = env?.boost || 1;
       material.fog = false;
       if (material.emissiveIntensity > 1) material.emissiveIntensity *= 0.6;
+      if (material.name === 'cave_glow') {
+        // Tone mapping fades a strong red to beige, so show the glowing metal's own colours.
+        material.color.set(0x000000);
+        material.emissiveIntensity = 1;
+        material.envMapIntensity = 0.15;
+        material.toneMapped = false;
+      }
+      if (material.name === 'washi') {
+        // Lit paper: less reflected light and a warmer glow from inside.
+        material.color.set(0x8d7c60);
+        material.emissive.set(0xffc27a);
+        material.emissiveIntensity = 1.25;
+      }
       if (material.alphaTest > 0) material.alphaToCoverage = true;
       for (const key of ['map', 'normalMap', 'aoMap', 'emissiveMap']) {
         if (material[key]) material[key].anisotropy = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());

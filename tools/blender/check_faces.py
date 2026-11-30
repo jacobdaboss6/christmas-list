@@ -102,6 +102,14 @@ def whole_place():
         place.camera(t, az, el, dist, fov, w, h)
         path = os.path.join(OUT, f"place_{name}.png")
         print("FACES", name, f"{100 * shoot(path):.2f}%", flush=True)
+    # The SunShade's full kit is normally hidden, so check it on its own, from both sides.
+    for o in bpy.data.objects:
+        if o.get("kit"):
+            o.hide_render = False
+    for name, az in (("kit_left", 60), ("kit_right", -60)):
+        place.camera((3.4, 13.2, 1.4), az, 8, 6, 30, 640, 480)
+        path = os.path.join(OUT, f"place_{name}.png")
+        print("FACES", name, f"{100 * shoot(path):.2f}%", flush=True)
 
 
 if __name__ == "__main__":

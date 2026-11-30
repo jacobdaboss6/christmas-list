@@ -1,5 +1,5 @@
 // The 3D world's interface. index.html loads this file only when the 3D view is open.
-import { MathUtils, Vector3 } from 'three';
+import { Box3, MathUtils, Vector3 } from 'three';
 import { readCard, readList } from './data.js';
 import { Rig } from './rig.js';
 import { Stage } from './stage.js';
@@ -13,6 +13,7 @@ const ITEM_VIEWS = {
   'cocksedge-shade-mini': { target: [3.45, 1.99, -2.25], az: 24, el: -3, width: 0.78, height: 0.6 },
   'happy-caveman-campfire': { target: [-3.7, 0.5, 3.1], az: 20, el: 12, width: 1.3, height: 1.15 },
   'mcdonalds-koi-tea-set': { az: 30, el: 30 },
+  'amazon-gift-card': { az: 26, el: 16, width: 0.24, height: 0.15 },
   apron: { az: 14, el: 5 },
 };
 
@@ -95,6 +96,7 @@ class World {
     this.ready = true;
     this.show(this.readRoute(), { instant: true });
     this.stage.render(0);
+    this.placeMarkers(); // Labels need their positions before they fade in.
     requestAnimationFrame(() => this.ui.root.classList.add('is-ready'));
     this.loop = this.loop.bind(this);
     requestAnimationFrame(this.loop);
@@ -230,8 +232,8 @@ class World {
       const dist = 34 * Math.max(0.5 / aspect, 0.9);
       return { target: new Vector3(0.1, 0.6, -3.5), az: 14, el: 35, fov: 47, dist, ox: 0, oy: 6, mode: 'map', limits };
     }
-    const dist = 32.5 * Math.max(1, 1.5 / aspect);
-    return { target: new Vector3(0.5, 0.4, -3.1), az: 33, el: 31, fov: 28, dist, ox: 0, oy: 8, mode: 'map', limits };
+    const dist = 36 * Math.max(1, 1.5 / aspect);
+    return { target: new Vector3(0.9, 0.4, -1.7), az: 33, el: 31, fov: 28, dist, ox: 0, oy: 8, mode: 'map', limits };
   }
 
   // Frame a box of the given size inside whatever the panels leave free.
@@ -250,13 +252,32 @@ class World {
     };
   }
 
+  // Frame the gifts that are here, without getting so close that the place is lost.
+  placePose(place) {
+    const box = new Box3();
+    for (const gift of place.gifts) {
+      const bounds = this.stage.boundsOf(gift);
+      if (bounds) box.union(bounds);
+    }
+    const most = place.width * (this.portrait ? 0.86 : 1);
+    if (box.isEmpty()) return this.framePose(place.target, place.az, place.el, most, place.width * 0.52);
+    const size = box.getSize(new Vector3());
+    const center = box.getCenter(new Vector3());
+    const a = degToRad(place.az);
+    const span = Math.abs(size.x * Math.cos(a)) + Math.abs(size.z * Math.sin(a));
+    const width = clamp(span * 1.16, place.width * 0.5, most);
+    const target = new Vector3(...place.target);
+    target.x = center.x * 0.75 + target.x * 0.25;
+    target.z = center.z * 0.75 + target.z * 0.25;
+    return this.framePose(target.toArray(), place.az, place.el, width, width * 0.52);
+  }
+
   pose() {
     const { place: placeId, item } = this.route;
     const place = this.placeOf(placeId);
     if (!place) return this.mapPose();
     const entry = item && this.items.get(item);
-    const width = place.width * (this.portrait ? 0.8 : 1);
-    const whole = () => this.framePose(place.target, place.az, place.el, width, place.width * 0.52);
+    const whole = () => this.placePose(place);
     if (!entry) return whole();
     if (entry.kind === 'interest') {
       if (!entry.spot) return whole();

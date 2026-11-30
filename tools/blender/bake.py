@@ -254,7 +254,8 @@ def export_zone(o, name, vis):
     c.name = c.data.name = "zone-" + name
     gloss = []
     for s in o.material_slots:
-        gloss.append(int(place.principled(s.material).inputs["Roughness"].default_value <= GLOSS))
+        smooth = s.material and place.principled(s.material).inputs["Roughness"].default_value <= GLOSS
+        gloss.append(int(bool(smooth)))
     idx = np.empty(len(c.data.polygons), int)
     c.data.polygons.foreach_get("material_index", idx)
     new = np.array(gloss)[idx]
