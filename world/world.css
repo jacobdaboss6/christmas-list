@@ -149,6 +149,7 @@ html.in-world .view-switch {
   cursor: pointer;
   pointer-events: auto;
 }
+.round:active { background: var(--pressed); }
 .round svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 #world-stats {
@@ -265,7 +266,7 @@ html.in-world .view-switch {
   padding: 8px 16px 8px 8px;
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: #1a2b22;
+  background: var(--card);
   color: var(--ink);
   font: 0.86rem/1.25 system-ui, -apple-system, sans-serif;
   text-align: left;
@@ -274,6 +275,7 @@ html.in-world .view-switch {
 .tray-item:active { background: #263d30; }
 .tray-item img { flex: none; width: 56px; height: 56px; border-radius: 10px; background: var(--well); object-fit: cover; }
 .tray-item.is-interest { padding-inline: 16px; background: var(--well); }
+.tray-item.is-interest:active { background: #263d30; }
 .tray-text { display: grid; gap: 2px; min-width: 0; }
 .tray-name {
   display: -webkit-box;
@@ -360,8 +362,8 @@ html.in-world .view-switch {
 .world :is(button, a):focus-visible, .view-switch button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .view-switch button[aria-pressed="true"]:focus-visible, .choices button[aria-pressed="true"]:focus-visible { outline-color: #f4efe6; }
 #world-tray .tray-item:focus-visible { outline-offset: 2px; }
-.world-label:focus-visible { outline: none; }
-.world-label:focus-visible::before { outline: 2px solid var(--gold); outline-offset: 3px; }
+.world .world-label:focus-visible { outline: none; } /* The ring goes on the visible pill instead. */
+.world .world-label:focus-visible::before { outline: 2px solid var(--gold); outline-offset: 3px; }
 
 @media (hover: hover) and (pointer: fine) {
   #world-tray ul { scrollbar-width: thin; scrollbar-color: rgba(183, 196, 186, 0.6) rgba(16, 32, 24, 0.7); }
@@ -412,5 +414,6 @@ html.in-world .view-switch {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #world-canvas, #world-progress, #world-hint, .world-label { transition: none; }
+  #world-canvas, #world-progress, #world-hint, .world-label, a.buy { transition: none; }
+  a.buy:active { transform: none; }
 }

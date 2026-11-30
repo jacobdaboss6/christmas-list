@@ -28,7 +28,7 @@ guide.
 - [x] Browser app, gift cards, list toggle and fallbacks
 - [x] Phone, tablet, desktop, keyboard and reduced-motion checks in desktop Chrome
 - [x] Impeccable review and fixes (details below)
-- [x] Screenshots and README
+- [x] Screenshots, README and a design guide (`DESIGN.md`)
 - [ ] **Try it in Safari on a real iPhone.** This has not been done. See "Not done yet".
 
 ## The direction: Christmas Eve at the lake
@@ -90,7 +90,9 @@ The world does not keep its own copy of names, prices, notes or links. It reads 
 `index.html` and the entries in `data/interests.json` each time it loads. If a price changes in the
 list, it changes in the world. Models are matched to cards by photo file name.
 
-- A new card with no model yet stands in its place as a framed photo.
+- A new card with no model yet stands in its place as a framed photo. Each place has two or three
+  spots for these (`PRINTS` in `tools/blender/layout.py`). Any extra gifts still get a button in the
+  gift row and a card.
 - A new interest appears in its category's place. It only gets a link if the file has one.
 - The four product pairs have a Nice option / Cheaper option switch. The SunShade switch also changes
   which windows are covered. A new pair has to be added to `PAIRS` in `world/src/data.js`, and the
@@ -187,6 +189,14 @@ measured after that change. Some small app changes came later.
   44px control sizes, keyboard-only use, reduced motion and list scrolling. Links inside a gift's
   notes were left out of the size check.
 - **List updates (9 checks):** a new gift, a new interest, a missing model, idle drawing and memory.
+- **New gift photos (all 13 places):** two test gifts were added to each place at 900 x 700, in memory
+  only. Both photos stood at the right height on their spot, stayed in view and clear of other gifts,
+  and did not push another gift past the sides of the screen. The pictures were also checked by eye,
+  but not all of them were checked again after the last small changes. The third spots, where a place
+  has one, were not tested.
+- **Framing (88 checks):** every corner of every gift's bounding box was in view and clear of the top
+  bar and gift row. This covers the five places with more than one gift, at 390 x 844, 844 x 390,
+  768 x 1024 and 1440 x 900.
 - **List view:** every chip and search. Opening the list directly does not download the 3D files.
 
 ## Changes to the list page
@@ -215,6 +225,22 @@ measured after that change. Some small app changes came later.
   6. Help mouse users reach every gift in the row. Done.
   7. Show when a card has more to read, and fix the tight spacing under the text. Done.
   8. Make the tackle box look connected. Done.
+- **First scoring:** seven resolved. The metal was partly fixed, and the kitchen change had made gifts
+  about a third smaller on desktop.
+- **Second scoring:** both of those resolved, so all eight are. It then found two bugs in how photos of
+  new gifts were placed. They could float off a surface, and two in one place could land on the same
+  spot. They could not affect the current gifts, because all 28 have models. **Its last verdict was
+  "fix", because of those two bugs.**
+- **After that:** both bugs were fixed, and Claude tested the fixes as described under "What was
+  tested". **The reviewer has not scored those two fixes.** It had already done the two scoring rounds
+  that Impeccable allows when nobody is there to approve more.
+- **Documenter:** wrote `DESIGN.md` and `.impeccable/design.json` from the finished code. It also found
+  small style problems. These were fixed and measured in desktop Chrome: a second focus ring on map
+  labels, no press feedback on the interest or round buttons, the Buy button shrinking with reduced
+  motion, and a focus ring that was hard to see on the list's selected SunShade option. Some repeated
+  colour values are still written out instead of using shared variables. That does not change how
+  anything looks.
+- The reviewer worked from screenshots and code. It did not run the site.
 - **Concept roll: skipped.** Impeccable can pick a visual direction with a seeded roll. That step was
   not run, so there is no seed key. The direction came from the build prompt, which said to pick one.
 - **Interview: skipped.** The prompt said to work independently, so it was used as the answers.
@@ -226,7 +252,8 @@ measured after that change. Some small app changes came later.
 - **ChatGPT's version.** Not looked at. When this work started, GitHub had only the `main` branch.
 - **Changed along the way.** Reflections for indoor gifts are captured with a temporary ceiling and
   walls, then made more neutral. Without that, steel reflected the open blue sky, and then looked like
-  brass under the cabin's warm lamps.
+  brass under the cabin's warm lamps. The metal on the Firecracker grinders and Braun shaver also
+  reflects two tall studio-style lights, to bring out bright highlights like those in their photos.
 
 ## Not done yet
 

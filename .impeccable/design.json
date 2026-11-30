@@ -1,0 +1,312 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T06:18:46Z",
+  "title": "Design System: Jacob’s Christmas List 2026",
+  "extensions": {
+    "colorMeta": {
+      "bg": {
+        "role": "neutral",
+        "displayName": "Forest Night",
+        "canonical": "#0f1a14"
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Cabin Green",
+        "canonical": "#1a2b22"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Cream",
+        "canonical": "#f4efe6"
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Sage",
+        "canonical": "#b7c4ba"
+      },
+      "gold": {
+        "role": "primary",
+        "displayName": "Lamp Gold",
+        "canonical": "#d4a84b"
+      },
+      "red": {
+        "role": "primary",
+        "displayName": "Ribbon Red",
+        "canonical": "#8b2e2e"
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "rgba(244, 239, 230, 0.12)"
+      },
+      "well": {
+        "role": "neutral",
+        "displayName": "Deep Well",
+        "canonical": "#102018"
+      },
+      "pressed": {
+        "role": "neutral",
+        "displayName": "Pressed Green",
+        "canonical": "#2b4436"
+      },
+      "night": {
+        "role": "neutral",
+        "displayName": "Blue Hour",
+        "canonical": "#16202f"
+      },
+      "card-top": {
+        "role": "neutral",
+        "displayName": "Card Top",
+        "canonical": "#21362b"
+      },
+      "round-button": {
+        "role": "neutral",
+        "displayName": "Round Button Green",
+        "canonical": "#14251c"
+      },
+      "row-pressed": {
+        "role": "neutral",
+        "displayName": "Row Pressed Green",
+        "canonical": "#263d30"
+      },
+      "red-hover": {
+        "role": "primary",
+        "displayName": "Ribbon Red Hover",
+        "canonical": "#9a3838"
+      },
+      "card-note": {
+        "role": "neutral",
+        "displayName": "Soft Cream",
+        "canonical": "#d3dcd4"
+      },
+      "gift-dot": {
+        "role": "primary",
+        "displayName": "Dot Gold",
+        "canonical": "#f0c767"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The list title."
+      },
+      "world-title": {
+        "displayName": "World title",
+        "purpose": "The site or place name in the 3D top bar."
+      },
+      "card-title": {
+        "displayName": "Card title",
+        "purpose": "Names on 3D gift cards."
+      },
+      "row-name": {
+        "displayName": "Row name",
+        "purpose": "Names in the gift row."
+      },
+      "map-label": {
+        "displayName": "Map label",
+        "purpose": "Place names on the map."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Notes on 3D gift cards."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "The 3D / List switch."
+      },
+      "option": {
+        "displayName": "Option",
+        "purpose": "Options on 3D gift cards."
+      },
+      "row-detail": {
+        "displayName": "Row detail",
+        "purpose": "Prices and tags in the gift row."
+      },
+      "store-button": {
+        "displayName": "Store button",
+        "purpose": "Store buttons."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "drop-shadow(0 2px 3px rgba(10, 18, 14, 0.16)) drop-shadow(0 12px 24px rgba(10, 18, 14, 0.2))",
+        "purpose": "CSS filter on the card wrapper after corner smoothing runs."
+      },
+      {
+        "name": "card-fallback",
+        "value": "0 3px 6px rgba(10, 18, 14, 0.16), 0 12px 28px rgba(10, 18, 14, 0.22)",
+        "purpose": "Card box-shadow before corner smoothing runs."
+      },
+      {
+        "name": "store-button",
+        "value": "0 2px 8px rgba(70, 22, 22, 0.26)",
+        "purpose": "Store buttons."
+      },
+      {
+        "name": "map-label",
+        "value": "0 3px 10px rgba(5, 10, 14, 0.4)",
+        "purpose": "Map label pills."
+      }
+    ],
+    "motion": [
+      {
+        "name": "reveal",
+        "value": "500ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The 3D canvas fades in. Off with reduced motion."
+      },
+      {
+        "name": "button-color",
+        "value": "160ms cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Store button color."
+      },
+      {
+        "name": "button-press",
+        "value": "120ms cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Store button press."
+      },
+      {
+        "name": "camera-flight",
+        "value": "700-1700ms, cubic ease-in-out",
+        "purpose": "Camera moves, set in JavaScript. Replaced by a fade with reduced motion."
+      },
+      {
+        "name": "reduced-motion-fade",
+        "value": "150ms linear",
+        "purpose": "Replaces camera moves when reduced motion is on."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "(max-width: 430px)"
+      },
+      {
+        "name": "card-beside-gift",
+        "value": "(min-width: 820px), (orientation: landscape) and (max-height: 520px)"
+      },
+      {
+        "name": "short-landscape",
+        "value": "(orientation: landscape) and (max-height: 520px)"
+      },
+      {
+        "name": "large-card",
+        "value": "(min-width: 820px) and (min-height: 700px)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Store Button",
+      "kind": "button",
+      "refersTo": "store-button",
+      "description": "Opens a gift’s store page.",
+      "html": "<a class=\"ds-buy\" href=\"#\">Buy this gift</a>",
+      "css": ".ds-buy { display: inline-block; background: var(--red); color: #fff; text-decoration: none; padding: 0.85rem 1.25rem; border-radius: 999px; font-family: system-ui, -apple-system, sans-serif; font-weight: 600; letter-spacing: 0.02em; box-shadow: 0 2px 8px rgba(70, 22, 22, 0.26); transition: background-color 160ms cubic-bezier(0.23, 1, 0.32, 1), transform 120ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-buy:hover { background: #9a3838; } .ds-buy:active { transform: scale(0.97); } .ds-buy:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }"
+    },
+    {
+      "name": "Round Button",
+      "kind": "button",
+      "refersTo": "round-button",
+      "description": "Back, Previous and Next in the 3D view.",
+      "html": "<button type=\"button\" class=\"ds-round\" aria-label=\"Back to the map\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14.5 5.5 8 12l6.5 6.5\"/></svg></button>",
+      "css": ".ds-round { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: #14251c; color: var(--ink); cursor: pointer; } .ds-round svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } @media (hover: hover) { .ds-round:hover { background: var(--pressed); } } .ds-round:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }"
+    },
+    {
+      "name": "3D / List Switch",
+      "kind": "nav",
+      "refersTo": "view-switch-option",
+      "description": "Switches between the 3D view and the list.",
+      "html": "<div class=\"ds-view\" role=\"group\" aria-label=\"Choose a view\"><button type=\"button\" aria-pressed=\"true\">3D</button><button type=\"button\" aria-pressed=\"false\">List</button></div>",
+      "css": ".ds-view { display: flex; width: max-content; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--well); } .ds-view button { min-width: 56px; min-height: 44px; padding: 0 1rem; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 500 0.94rem/1 system-ui, -apple-system, sans-serif; cursor: pointer; } .ds-view button[aria-pressed=\"true\"] { background: var(--gold); color: var(--well); font-weight: 600; } .ds-view button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; } .ds-view button[aria-pressed=\"true\"]:focus-visible { outline-color: #f4efe6; }"
+    },
+    {
+      "name": "Option Switch",
+      "kind": "custom",
+      "refersTo": "switch-option",
+      "description": "Chooses a gift option in the 3D gift card.",
+      "html": "<div class=\"ds-choices\" role=\"group\" aria-label=\"Compare options\"><button type=\"button\" aria-pressed=\"true\">Nice option</button><button type=\"button\" aria-pressed=\"false\">Cheaper option</button></div>",
+      "css": ".ds-choices { display: flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--well); } .ds-choices button { flex: 1; min-height: 46px; padding: 5px 12px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 500 0.86rem/1.2 system-ui, -apple-system, sans-serif; cursor: pointer; } .ds-choices button[aria-pressed=\"true\"] { background: var(--gold); color: var(--well); font-weight: 600; } .ds-choices button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; } .ds-choices button[aria-pressed=\"true\"]:focus-visible { outline-color: #f4efe6; }"
+    },
+    {
+      "name": "Map Label",
+      "kind": "nav",
+      "refersTo": "map-label",
+      "description": "Opens a place from the map. Shows the intended single ring around the pill.",
+      "html": "<button type=\"button\" class=\"ds-label\">Kitchen</button>",
+      "css": ".ds-label { position: relative; isolation: isolate; min-width: 48px; min-height: 44px; padding: 0 11px; border: 0; background: none; color: var(--ink); font: 600 0.9rem/1 \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; white-space: nowrap; cursor: pointer; } .ds-label::before { content: \"\"; position: absolute; inset: 7px 0; z-index: -1; border: 1px solid rgba(244, 239, 230, 0.26); border-radius: 999px; background: rgba(15, 26, 20, 0.88); box-shadow: 0 3px 10px rgba(5, 10, 14, 0.4); } .ds-label:active::before { background: var(--pressed); } @media (hover: hover) { .ds-label:hover::before { background: var(--pressed); } } .ds-label:focus-visible { outline: none; } .ds-label:focus-visible::before { outline: 2px solid var(--gold); outline-offset: 3px; }"
+    },
+    {
+      "name": "Gift Row Item",
+      "kind": "card",
+      "refersTo": "gift-row-item",
+      "description": "Opens a gift from the row. The preview leaves out the thumbnail because it must not load files.",
+      "html": "<button type=\"button\" class=\"ds-row\"><span class=\"ds-row-text\"><span class=\"ds-row-name\">NeoCaliper Kit</span><span class=\"ds-row-price\">$59</span></span></button>",
+      "css": ".ds-row { display: flex; align-items: center; gap: 11px; width: max-content; max-width: 252px; min-height: 72px; padding: 8px 16px 8px 8px; border: 1px solid var(--line); border-radius: 16px; background: #1a2b22; color: var(--ink); font: 0.86rem/1.25 system-ui, -apple-system, sans-serif; text-align: left; cursor: pointer; } .ds-row-text { display: grid; gap: 2px; min-width: 0; } .ds-row-name { display: -webkit-box; overflow: hidden; font: 600 0.98rem/1.2 \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } .ds-row-price { color: var(--muted); font-variant-numeric: lining-nums tabular-nums; } .ds-row:active { background: #263d30; } @media (hover: hover) { .ds-row:hover { background: var(--pressed); } } .ds-row:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }"
+    },
+    {
+      "name": "Gift Card",
+      "kind": "card",
+      "refersTo": "gift-card",
+      "description": "The 3D gift card on small screens, shortened. Shows the plain-corner fallback used before smoothing runs.",
+      "html": "<section class=\"ds-card\" aria-label=\"Gift details\"><h2>NeoCaliper Kit</h2><p>$59</p></section>",
+      "css": ".ds-card { padding: 18px; border: 1px solid var(--line); border-radius: 22px; background: linear-gradient(180deg, #21362b, var(--card)); color: var(--ink); font-family: \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; box-shadow: 0 3px 6px rgba(10, 18, 14, 0.16), 0 12px 28px rgba(10, 18, 14, 0.22); } .ds-card h2 { margin: 0 0 3px; font-size: 1.22rem; line-height: 1.16; } .ds-card p { margin: 7px 0 0; font-size: 1.22rem; font-weight: 600; line-height: 1.2; font-variant-numeric: lining-nums; }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "search-field",
+      "description": "Searches gifts and interests in the list.",
+      "html": "<input class=\"ds-search\" type=\"search\" aria-label=\"Search gifts or things Jacob’s into\" placeholder=\"Search gifts or things Jacob’s into — try tea or fishing\">",
+      "css": ".ds-search { width: 100%; box-sizing: border-box; padding: 0.9rem 1.15rem; border: 1px solid var(--line); border-radius: 999px; background: #102018; color: var(--ink); font-family: \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; font-size: 1rem; } .ds-search::placeholder { color: rgba(183,196,186,0.7); } .ds-search:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }"
+    },
+    {
+      "name": "Category Chip",
+      "kind": "chip",
+      "refersTo": "category-chip",
+      "description": "Filters the list by category. Both states are shown.",
+      "html": "<button type=\"button\" class=\"ds-chip\" aria-pressed=\"true\">All</button> <button type=\"button\" class=\"ds-chip\" aria-pressed=\"false\">Kitchen</button>",
+      "css": ".ds-chip { min-height: 44px; padding: 0.4rem 0.85rem; border: 1px solid var(--line); border-radius: 999px; background: #102018; color: var(--muted); font-family: system-ui, -apple-system, sans-serif; font-size: 0.85rem; cursor: pointer; } .ds-chip[aria-pressed=\"true\"] { background: var(--gold); color: #102018; font-weight: 600; border-color: rgba(212, 168, 75, 0.7); } .ds-chip:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; } .ds-chip[aria-pressed=\"true\"]:focus-visible { outline-color: #f4efe6; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Christmas Eve at the Lake",
+    "overview": "One imaginary Arizona lake cabin sits under a blue-hour sky with its roof lifted off. The property is the map. Warm lamps, string lights and luminarias stand out against blue desert and water. The 3D place leads, and the interface stays small, dark and quiet around it.\n\nA visitor goes from map, to place, to gift. The camera keeps the gift clear of its card: above it on narrow screens and beside it on wide or short ones. The 3D view and the list share color, type, cards and controls. The list keeps its existing look and copy, including its own falling snow. The 3D world has no snow.",
+    "keyCharacteristics": [
+      "Blue night outside, warm light inside and along the paths.",
+      "Gifts modeled in meters and placed in fitting spots. Sizes not given on a card are estimates.",
+      "Forest green surfaces, cream text, gold selection and red store buttons.",
+      "Serif names and reading text. Most controls use the system font."
+    ],
+    "rules": [
+      {
+        "name": "The Gold Means Here Rule",
+        "body": "On controls, gold marks what is selected, focused or loading. Store buttons stay red.",
+        "section": "colors"
+      },
+      {
+        "name": "The Light Has a Source Rule",
+        "body": "Glows in the world match something that gives off light, such as a lamp, luminaria, campfire or string of bulbs. The soft studio reflections on the Firecracker grinders and Braun shaver are the exception, and only their bare metal uses them.",
+        "section": "colors"
+      },
+      {
+        "name": "The Names Are Serif Rule",
+        "body": "Names, card prices, brands, notes and the map hint use the serif. So do map labels, because they are place names, and the list's search field. Switches, chips, store buttons, tags in the 3D view, row prices and gift counts use the system font.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do put each gift on a real surface where it fits. The gift card goes under the tree.",
+      "Do read names, prices, notes and links from `index.html` and `data/interests.json`.",
+      "Do keep the gift clear of its card at every screen size.",
+      "Do use shared color variables when they exist.",
+      "Do keep the List switch available and show the list with a short message if 3D fails."
+    ],
+    "donts": [
+      "Don't add snow to the 3D world or remove it from the list without asking.",
+      "Don't reuse the list's badge, uppercase brand line or text star in new work. They stay only because the owner asked to preserve the list.",
+      "Don't show an interest as a gift or make up a price or link.",
+      "Don't let a control depend on hover."
+    ]
+  }
+}

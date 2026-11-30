@@ -81,4 +81,5 @@ The product models are hand-built approximations based on the photos. They are n
 - Two models are over the 250 KB target: the Koi tea set (343 KB) and the Klein set (254 KB).
 - The scenery is simpler than the gifts, especially the truck, cacti and rocks.
 
-`NOTES-claude.md` has the decisions, test results and questions for Jacob.
+`NOTES-claude.md` has the decisions, test results and questions for Jacob. `DESIGN.md` is the design
+guide for adding gifts, places and controls.
