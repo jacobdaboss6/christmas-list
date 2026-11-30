@@ -151,6 +151,20 @@ html.in-world .view-switch {
 }
 .round svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
+#world-stats {
+  position: absolute;
+  top: 84px;
+  left: 12px;
+  z-index: 9;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: rgba(10, 16, 13, 0.85);
+  color: var(--ink);
+  font: 0.8rem/1.4 system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
 /* ---------- map ---------- */
 
 .world-label {

@@ -126,9 +126,8 @@ stops when nothing is moving, when the tab is hidden and in list view.
 
 ## Decisions and things to know
 
-- **Which computer.** This was built on the Mac mini. `~/christmas-list` is on the MacBook, so this
-  is a fresh clone of GitHub `main` at `f9fff76`. Commits that exist only on the MacBook are not
-  included.
+- **Starting point.** This is a fresh clone of GitHub `main` at `f9fff76`. Work that was never pushed
+  to GitHub is not included.
 - **ChatGPT's version.** Not looked at. When this work started, GitHub had only the `main` branch.
 - **Impeccable interview.** The build prompt said to work independently and pick a direction, so the
   prompt was used as the answers.

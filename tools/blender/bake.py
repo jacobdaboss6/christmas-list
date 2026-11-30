@@ -355,10 +355,13 @@ def proxies():
             x, y, z, turn, _ = L.ITEMS[slug]
             wall = move(lathe("wall", [(0.0844, 0.014), (0.0972, 0.050)], steel("polished"), 24), (x, y, z), (0, 0, turn))
             c = join([c, wall], slug + "-low")
+        if slug == "weathertech-sunshade":
+            # The dark edging hides the panel's outer corners, which would bake black.
+            drop_faces(c, lambda m: m.name.startswith("shade_edge_band"))
         c.name = c.data.name = "proxy-" + slug
         apply(c)
         n = tris([c])
-        if n > 640:
+        if n > 640 and slug != "weathertech-sunshade":
             m = c.modifiers.new("thin", "DECIMATE")
             m.ratio = 640 / n
             apply(c)

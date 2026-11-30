@@ -57,9 +57,11 @@ class World {
     const res = await fetch('world/assets/layout.json');
     if (!res.ok) throw new Error('The scene layout did not load');
     this.layout = await res.json();
+    performance.mark('world: layout');
     Object.assign(this, await readList(this.layout));
 
     const { canvas, surface, bar } = this.ui;
+    performance.mark('world: list read');
     this.stage = new Stage(canvas, this.layout, { reducedMotion: this.motion.matches });
     this.stage.onChange = () => { this.dirty = true; };
     this.rig = new Rig(this.stage.camera, surface, {
@@ -86,6 +88,13 @@ class World {
       this.dirty = true;
     });
 
+    performance.mark('world: renderer');
+    if (new URLSearchParams(location.search).has('stats')) {
+      this.stats = el('output', { id: 'world-stats' }, 'Move the camera to measure');
+      this.ui.root.append(this.stats);
+      this.samples = [];
+      window.world = this; // For speed tests in the browser console.
+    }
     this.makeLabels();
     this.ui.back.addEventListener('click', () => this.back());
     document.addEventListener('keydown', (event) => this.key(event));
@@ -93,9 +102,11 @@ class World {
     this.resize();
 
     await this.stage.load((part) => { bar.style.transform = `scaleX(${0.08 + part * 0.92})`; });
+    performance.mark('world: files loaded');
     this.ready = true;
     this.show(this.readRoute(), { instant: true });
     this.stage.render(0);
+    performance.mark('world: first frame');
     this.placeMarkers(); // Labels need their positions before they fade in.
     requestAnimationFrame(() => this.ui.root.classList.add('is-ready'));
     this.loop = this.loop.bind(this);
@@ -345,8 +356,26 @@ class World {
       this.drawn = now;
       if (cameraMoved) this.placeMarkers();
     }
+    const active = moved || this.rig.pointers.size > 0;
     if (moved && dt > 0) this.watchSpeed(dt);
     else this.frames.length = 0;
+    if (this.stats) this.measure(active, dt);
+  }
+
+  // Add ?stats to the address to see real speeds on a phone. Only counts frames while the camera moves.
+  measure(active, dt) {
+    if (!active) {
+      this.samples.length = 0;
+      return;
+    }
+    this.samples.push(dt);
+    if (this.samples.length < 45) return;
+    const sorted = [...this.samples].sort((a, b) => a - b);
+    const mean = sorted.reduce((sum, value) => sum + value, 0) / sorted.length;
+    const { calls, triangles } = this.stage.renderer.info.render;
+    this.stats.textContent = `${Math.round(1 / mean)} fps, slowest ${Math.round(sorted.at(-1) * 1000)} ms, ${calls} draws, `
+      + `${Math.round(triangles / 1000)}k triangles, ${this.stage.ratio}x`;
+    this.samples.length = 0;
   }
 
   // Lower the resolution if a moving camera keeps missing its frame rate.
