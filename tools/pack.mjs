@@ -93,7 +93,7 @@ async function packItem(f, slug, ratio) {
         for (const prim of mesh.listPrimitives()) {
           const sets = prim.listSemantics().filter((s) => s.startsWith('TEXCOORD_')).length;
           const material = prim.getMaterial();
-          if (!sets || !material) continue;
+          if (!sets || !material || material.getAlphaMode() === 'BLEND') continue;
           material.setOcclusionTexture(texture);
           material.getOcclusionTextureInfo().setTexCoord(sets - 1);
         }

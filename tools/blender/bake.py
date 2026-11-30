@@ -22,6 +22,8 @@ OUT = os.path.join(WORK, "bake")
 os.makedirs(OUT, exist_ok=True)
 EXPOSURE = 0.95
 ZONE_SIZE = {"land": 2048, "kitchen": 2048, "home": 2048, "work": 2048, "car": 2048, "shore": 1024}
+# Where to capture reflections when the usual spot would be inside something solid.
+ENV_AT = {"car": (4.0, 10.6, 1.95), "books": (4.30, 6.55, 1.75)}
 GLOSS = 0.38  # surfaces this smooth or smoother get live reflections in the browser
 
 
@@ -198,7 +200,9 @@ def zones(names):
         o = join_zone(name)
         flatten_metal([o])
         vis = visible_faces(o)
-        if name != "land":
+        if name == "land":
+            o.data.uv_layers[0].name = "Bake"  # join() renames the first layer, and land has only one
+        else:
             unwrap(o, size, vis)
         o.data.uv_layers.active = o.data.uv_layers["Bake"]
         o.data.uv_layers["Bake"].active_render = True
@@ -323,6 +327,17 @@ def plants():
     say("plants exported", tris([o]), "tris", round(time.time() - t), "s")
 
 
+def drop_faces(o, test):
+    """Delete the faces whose material passes `test`."""
+    bad = {i for i, slot in enumerate(o.material_slots) if slot.material and test(slot.material)}
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in bad], context="FACES")
+    bm.to_mesh(o.data)
+    bm.free()
+    return bool(bad)
+
+
 def proxies():
     t = time.time()
     placed = place.build()
@@ -333,18 +348,41 @@ def proxies():
         c.data = o.data.copy()
         link(c)
         o.hide_render = True
+        if slug == "rosle-16024":
+            # Simplifying spends every triangle on the holes, so swap in a plain wall first.
+            drop_faces(c, lambda m: m.name.startswith("steel_sheet"))
+            x, y, z, turn, _ = L.ITEMS[slug]
+            wall = move(lathe("wall", [(0.0844, 0.014), (0.0972, 0.050)], steel("polished"), 24), (x, y, z), (0, 0, turn))
+            c = join([c, wall], slug + "-low")
         c.name = c.data.name = "proxy-" + slug
         apply(c)
         n = tris([c])
-        if n > 420:
+        if n > 640:
             m = c.modifiers.new("thin", "DECIMATE")
-            m.ratio = 420 / n
+            m.ratio = 640 / n
             apply(c)
         out.append(c)
     flatten_metal(out)
-    for c in out:
-        rgb = vertex_bake(c, 96)
-        store_colors(c, developed_values(rgb))
+    # Bake every stand-in together, then hand each one its own colours back.
+    copies = []
+    for i, c in enumerate(out):
+        d = c.copy()
+        d.data = c.data.copy()
+        link(d)
+        pid = d.data.attributes.new("pid", "INT", "POINT")
+        pid.data.foreach_set("value", [i] * len(d.data.vertices))
+        c.hide_render = True
+        copies.append(d)
+    whole = join(copies, "proxy_bake")
+    rgb = developed_values(vertex_bake(whole, 160))
+    pid = np.empty(len(whole.data.vertices), "int32")
+    whole.data.attributes["pid"].data.foreach_get("value", pid)
+    for i, c in enumerate(out):
+        for at in [at.name for at in c.data.color_attributes]:
+            c.data.color_attributes.remove(c.data.color_attributes[at])
+        at = c.data.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
+        c.data.color_attributes.active_color = at
+        store_colors(c, rgb[pid == i])
         c.data.materials.clear()
         c.data.materials.append(plain("proxy"))
         for layer in [u.name for u in c.data.uv_layers]:
@@ -375,13 +413,24 @@ def env():
     co = link(bpy.data.objects.new("pano", cam))
     co.rotation_euler = (math.pi / 2, 0, 0)  # faces +Y, with Z up
     sc.camera = co
+    # The roof is off so people can see in. Without a ceiling, steel would reflect the blue sky.
+    # These ceilings and missing walls exist only for the indoor reflections.
+    cream = mottled("env_ceiling", "#d8c8a6", "#cbb891", 2, .95)
+    timber = mottled("env_wall", "#8b6443", "#744f33", 3, .9)
+    room = [box("ceil", (10.4, 7.8, .05), (0, 3.7, 3.02), cream), box("front", (10.4, .05, 2.8), (0, -.12, 1.6), timber),
+            box("right", (.05, 7.8, 2.8), (5.2, 3.7, 1.6), timber), box("ceil2", (6.1, 4.0, .05), (-2.7, 12.2, 2.62), cream),
+            box("front2", (6.1, .05, 2.5), (-2.7, 10.2, 1.35), timber), box("right2", (.05, 4.0, 2.5), (.40, 12.2, 1.35), timber)]
     for pid, (_, _, (x, y, z), *_rest) in L.PLACES.items():
-        co.location = (x, y, z + .22)
+        for o in room:
+            o.hide_render = pid in ("outdoors", "fishing", "car")
+        co.location = ENV_AT.get(pid, (x, y, z + .22))
         path = os.path.join(OUT, f"env-{pid}.exr")
         sc.render.filepath = path
         bpy.ops.render.render(write_still=True)
         img = bpy.data.images.load(path)
         a = pixels(img)[::-1, :, :3]
+        if a.mean() < .01:
+            raise RuntimeError(f"Reflections for {pid} are black, so the camera is probably inside something")
         # Log-encode so an 8-bit file can hold lamps as well as dark corners.
         v = np.log2(1 + np.clip(a, 0, 60) * 16) / math.log2(1 + 60 * 16)
         Image.fromarray((v * 255 + .5).astype("uint8")).save(os.path.join(OUT, f"env-{pid}.png"))
@@ -429,9 +478,12 @@ def bake_ao(o, slug, size=512):
     if "UVMap" not in me.uv_layers:
         me.uv_layers.new(name="UVMap")
     unwrap(o, size, vis)
-    # Keep the product's own textures on their own UV layer while baking.
-    clear = [s.material for s in o.material_slots
-             if place.principled(s.material).inputs["Alpha"].default_value < 1]
+    # Labels and clear plastic must not shade the surface behind them, so bake without them.
+    solid = o.copy()
+    solid.data = o.data.copy()
+    link(solid)
+    drop_faces(solid, lambda m: m.surface_render_method == "BLENDED")
+    o.hide_render = True
     floor = box("ao_floor", (6, 6, .01), (0, 0, min(v.co.z for v in me.vertices) - .0052), mat("ao_floor"))
     sc = bpy.context.scene
     w = sc.world or bpy.data.worlds.new("ao")
@@ -439,8 +491,8 @@ def bake_ao(o, slug, size=512):
     reach = getattr(w, "light_settings", None)
     if reach is not None:
         reach.distance = max(o.dimensions) * .35
-    img = target_image([o], "ao", size)
-    bake(o, "AO", 96, margin=4)
+    img = target_image([solid], "ao", size)
+    bake(solid, "AO", 96, margin=4)
     a = pixels(img)
     mask = a[..., 3] > .5
     ao = smooth_light(a, mask, .7)
@@ -449,8 +501,9 @@ def bake_ao(o, slug, size=512):
     Image.fromarray(g).save(os.path.join(OUT, f"ao-{slug}.png"))
     bpy.data.images.remove(img)
     bpy.data.objects.remove(floor, do_unlink=True)
+    bpy.data.objects.remove(solid, do_unlink=True)
+    o.hide_render = False
     me.attributes.remove(me.attributes["weight"])
-    return clear
 
 
 def layout_json():

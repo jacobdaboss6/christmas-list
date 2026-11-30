@@ -893,7 +893,9 @@
     var hay = haystack(obj);
     if (cat && cat !== 'All') {
       var c = norm(cat);
-      var inCat = norm(obj.category) === c || (' ' + norm(obj.tags) + ' ').indexOf(' ' + c + ' ') !== -1;
+      // Card tags are separated by commas, so also compare them one at a time.
+      var inCat = norm(obj.category) === c || (' ' + norm(obj.tags) + ' ').indexOf(' ' + c + ' ') !== -1 ||
+        norm(obj.tags).split(/\s*,\s*/).indexOf(c) !== -1;
       if (!inCat) return false;
     }
     var ws = words(query);
