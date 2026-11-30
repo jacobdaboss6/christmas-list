@@ -492,10 +492,10 @@ def klein():
 
     def socket(x, y, r, h, name, c):
         hx = [(r * .60 * math.cos(math.radians(60 * i)), r * .60 * math.sin(math.radians(60 * i))) for i in range(6)]
-        out = [(r * math.cos(t), r * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 29)[:-1]]
+        out = [(r * math.cos(t), r * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 21)[:-1]]
         s = [poly("sk", out, h, imp, .0007, holes=[hx[::-1]]), cyl("skf", r * .7, .0006, (0, 0, h * .45), blk, 12),
              lathe("band", [(r, h * .30), (r + .00018, h * .31), (r + .00018, h * .45), (r, h * .46)],
-                   mat("band_" + c, rings[c], rough=.5), 28)]
+                   mat("band_" + c, rings[c], rough=.5), 20)]
         s.append(wrap_text(name, r + .0001, h * .74, white, min(.0052, r * .62)))
         return move_all(s, loc=(x, y, top))
 

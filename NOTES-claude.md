@@ -7,10 +7,10 @@ Branch: `3d-world-claude`. Nothing here is live. Nothing has been merged or push
 From the repo folder:
 
 ```bash
-python3 -m http.server 8080
+python3 -m http.server 4177
 ```
 
-Then open http://localhost:8080/ on the same computer. The site is plain static files, so there is
+Then open http://localhost:4177/ on the same computer. The site is plain static files, so there is
 no build step to run before previewing it.
 
 ## Status

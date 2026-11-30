@@ -54,7 +54,7 @@ def bowl_uv(o, profile, pitch):
     return o
 
 
-def punched_band(name, point, cols, rows, hole, material, thick=0.0008):
+def punched_band(name, point, cols, rows, hole, material):
     """A wall with real round holes in staggered rows. point(u, v) maps 0..1 onto the surface."""
     verts, faces, index = [], [], {}
 
@@ -84,9 +84,9 @@ def punched_band(name, point, cols, rows, hole, material, thick=0.0008):
                 faces += [(b[k], b[k2], h[2 * k + 1]), (b[k], h[2 * k + 1], h[2 * k]),
                           (b[k2], h[(2 * k + 2) % 16], h[2 * k + 1])]
     o = mesh_obj(name, verts, faces, material, angle=50)
+    # A single two-sided layer. The metal's real 0.8 mm thickness is too thin to see.
     weld(o, 1e-6)
-    solidify(o, thick, -1)
-    return shade(apply(o), 50)
+    return shade(o, 50)
 
 
 # ---------------------------------------------------------------- colanders and bowls
@@ -94,12 +94,13 @@ def punched_band(name, point, cols, rows, hole, material, thick=0.0008):
 def rosle():
     """Roesle 16024: one-piece polished cone, about 24 cm, with flat wing grips."""
     m = steel("polished")
+    sheet = mat("steel_sheet", "#d3d6d8", 1, 0.09, double=True)
     R, r, H = 0.120, 0.083, 0.112
     z0, z1 = 0.014, 0.050
     at = lambda z: r + (R - r) * (z - 0.010) / (H - 0.010)
     parts = [punched_band("holes", lambda u, v: (at(z0 + (z1 - z0) * v) * math.cos(2 * math.pi * u),
                                                  at(z0 + (z1 - z0) * v) * math.sin(2 * math.pi * u),
-                                                 z0 + (z1 - z0) * v), 56, 5, 0.0017, m)]
+                                                 z0 + (z1 - z0) * v), 56, 5, 0.0017, sheet)]
     upper = [(at(z1), z1), (at(0.08), 0.08), (R, H), (R + 0.0015, H + 0.0012), (R + 0.007, H + 0.0018),
              (R + 0.0078, H + 0.0008), (R + 0.007, H - 0.0002), (R + 0.001, H - 0.001),
              (R - 0.0012, H - 0.004), (at(0.08) - 0.001, 0.08), (at(z1) - 0.0008, z1)]

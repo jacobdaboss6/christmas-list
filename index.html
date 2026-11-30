@@ -200,10 +200,120 @@
       background-size: 100% 100%;
     }
   </style>
+  <link rel="stylesheet" href="world/world.css" />
 </head>
 <body>
+  <!-- Both of these stay hidden without JavaScript, so the plain list is always the starting point. -->
+  <div class="view-switch" role="group" aria-label="Choose a view" hidden>
+    <button type="button" data-view="world" aria-pressed="false">3D</button>
+    <button type="button" data-view="list" aria-pressed="true">List</button>
+  </div>
+  <main class="world" id="world" data-mode="map">
+    <div class="world-poster" id="world-poster"></div>
+    <canvas id="world-canvas" aria-hidden="true"></canvas>
+    <div id="world-surface"></div>
+    <div id="world-dots" aria-hidden="true"></div>
+    <header id="world-top">
+      <button type="button" class="round" id="world-back" aria-label="Back to the map" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg>
+      </button>
+      <h1 id="world-title" tabindex="-1">Jacob’s Christmas List</h1>
+    </header>
+    <div id="world-labels" role="group" aria-label="Places on the map"></div>
+    <p id="world-hint">Tap a place to see the gifts there</p>
+    <nav id="world-tray" aria-label="Gifts in this place" hidden></nav>
+    <div class="card-wrap" id="world-panel" hidden>
+      <section class="card" id="world-card" aria-label="Gift details"></section>
+    </div>
+    <div id="world-fade"></div>
+    <div id="world-progress"></div>
+    <p class="visually-hidden" id="world-status" role="status"></p>
+  </main>
+  <script>
+  /* Picks the view. The 3D code loads only when the 3D view is open. If it
+     can't run or fails, the list comes back with a short message. */
+  (function () {
+    var root = document.documentElement;
+    var bar = document.querySelector('.view-switch');
+    var buttons = bar.querySelectorAll('button');
+    var world = null, loading = false, broken = '';
+
+    function canDraw() {
+      try {
+        var gl = document.createElement('canvas').getContext('webgl2');
+        if (!gl) return false;
+        var lose = gl.getExtension('WEBGL_lose_context');
+        if (lose) lose.loseContext();
+        return true;
+      } catch (e) { return false; }
+    }
+    function wantsList() { return /^#\/?list$/.test(location.hash); }
+    function message(text) {
+      var el = document.getElementById('view-message');
+      if (!el) return;
+      el.textContent = text;
+      el.hidden = !text;
+    }
+    function fail(text) {
+      broken = text;
+      world = null;
+      apply();
+    }
+    function poster() {
+      var box = document.getElementById('world-poster');
+      if (box.firstChild) return;
+      var img = new Image();
+      img.alt = '';
+      img.decoding = 'async';
+      img.setAttribute('fetchpriority', 'high');
+      img.onerror = function () { img.remove(); };
+      img.src = 'world/assets/poster-' + (window.innerWidth < window.innerHeight ? 'tall' : 'wide') + '.webp';
+      box.appendChild(img);
+    }
+    function load() {
+      if (world) { world.sync(); return; }
+      if (loading) return;
+      loading = true;
+      poster();
+      import('./world/world.js').then(function (m) {
+        return m.start({ fail: fail });
+      }).then(function (w) {
+        world = w;
+        world.sync();
+      }).catch(function (e) {
+        if (window.console) console.error(e);
+        fail('The 3D view couldn’t load, so here’s the list.');
+      });
+    }
+    function apply() {
+      var list = wantsList() || !!broken;
+      root.classList.toggle('in-world', !list);
+      Array.prototype.forEach.call(buttons, function (b) {
+        b.setAttribute('aria-pressed', String((b.getAttribute('data-view') === 'list') === list));
+      });
+      bar.hidden = !!broken;
+      message(broken);
+      document.dispatchEvent(new Event('viewchange'));
+      if (!list) load();
+    }
+    Array.prototype.forEach.call(buttons, function (b) {
+      b.addEventListener('click', function () {
+        var list = b.getAttribute('data-view') === 'list';
+        if (list === wantsList()) return;
+        var depth = (history.state && history.state.depth) || 0;
+        history.pushState({ depth: depth + 1 }, '', location.pathname + location.search + (list ? '#list' : ''));
+        apply();
+        window.scrollTo(0, 0);
+      });
+    });
+    window.addEventListener('popstate', apply);
+    if (!canDraw()) broken = 'This device can’t show the 3D view, so here’s the list.';
+    apply();
+  })();
+  </script>
   <canvas id="snow" aria-hidden="true"></canvas>
   <div class="wrap">
+    <p class="view-message" id="view-message" role="status" hidden></p>
     <header>
       <div class="badge">Christmas 2026 · Gift list</div>
       <h1>Jacob’s Christmas List</h1>
@@ -218,7 +328,7 @@
 
     <div class="card-wrap">
     <article class="card" data-category="Kitchen" data-tags="apron, cooking, kitchen, one piece">
-      <img class="shot" alt="ONE PIECE × Hedley &amp; Bennett Essential Apron"
+      <img class="shot" loading="lazy" decoding="async" alt="ONE PIECE × Hedley &amp; Bennett Essential Apron"
            src="images/apron.jpg" />
       <div class="body">
         <p class="brand">Hedley &amp; Bennett × ONE PIECE</p>
@@ -237,7 +347,7 @@
 
     <div class="card-wrap">
     <article class="card" data-category="Coffee" data-tags="coffee, brew, cup, travel, tea">
-      <img class="shot" alt="GROUNDD xpress Brew Cup" src="images/groundd.jpg" />
+      <img class="shot" loading="lazy" decoding="async" alt="GROUNDD xpress Brew Cup" src="images/groundd.jpg" />
       <div class="body">
         <p class="brand">GROUNDD</p>
         <h2>GROUNDD xpress Brew Cup</h2>
@@ -255,7 +365,7 @@
 
     <div class="card-wrap">
     <article class="card" data-category="Tools" data-tags="ruler, measuring, hozo, scale">
-      <img class="shot" alt="HOZO NeoRuler Premium Combo" src="images/neoruler.jpg" />
+      <img class="shot" loading="lazy" decoding="async" alt="HOZO NeoRuler Premium Combo" src="images/neoruler.jpg" />
       <div class="body">
         <p class="brand">HOZO Design</p>
         <h2>NeoRuler Premium Combo</h2>
@@ -273,7 +383,7 @@
 
     <div class="card-wrap">
     <article class="card" data-category="Tools" data-tags="caliper, hozo, measuring">
-      <img class="shot" alt="HOZO NeoCaliper Kit" src="images/neocaliper.jpg" />
+      <img class="shot" loading="lazy" decoding="async" alt="HOZO NeoCaliper Kit" src="images/neocaliper.jpg" />
       <div class="body">
         <p class="brand">HOZO Design</p>
         <h2>NeoCaliper Kit</h2>
@@ -291,7 +401,7 @@
 
     <div class="card-wrap">
     <article class="card" data-category="Tools" data-tags="3d printing, sander, hozo, prints">
-      <img class="shot" alt="HOZO NeoSander Reciprocating Detail Sander" src="images/neosander.jpg" />
+      <img class="shot" loading="lazy" decoding="async" alt="HOZO NeoSander Reciprocating Detail Sander" src="images/neosander.jpg" />
       <div class="body">
         <span class="tag">Nice option</span>
         <p class="brand">HOZO Design</p>
@@ -309,7 +419,7 @@
 
     <div class="card-wrap">
     <article class="card" data-category="Tools" data-tags="3d printing, sander, belt, prints">
-      <img class="shot" alt="WEN 6307 Variable Speed Detailing File Sander" src="images/wen-6307.jpg" />
+      <img class="shot" loading="lazy" decoding="async" alt="WEN 6307 Variable Speed Detailing File Sander" src="images/wen-6307.jpg" />
       <div class="body">
         <span class="tag">Cheaper option</span>
         <p class="brand">WEN</p>
@@ -327,7 +437,7 @@
 
     <div class="card-wrap">
     <article class="card" data-category="Tools" data-tags="3d printing, rotary, sanding, prints, dremel">
-      <img class="shot" alt="Fanttik F2 Pro Cordless Rotary Tool Kit" src="images/fanttik-f2-pro.jpg" />
+      <img class="shot" loading="lazy" decoding="async" alt="Fanttik F2 Pro Cordless Rotary Tool Kit" src="images/fanttik-f2-pro.jpg" />
       <div class="body">
         <p class="brand">Fanttik</p>
         <h2>F2 Pro Cordless Rotary Tool Kit</h2>
@@ -344,7 +454,7 @@
 
     <div class="card-wrap">
     <article class="card" data-category="Coffee" data-tags="coffee, decaf, colombian, beans, roaster">
-      <img class="shot" alt="SL.OW Coffee Roasters Orange Sunset Colombian Decaf" src="images/orange-sunset.jpg" />
+      <img class="shot" loading="lazy" decoding="async" alt="SL.OW Coffee Roasters Orange Sunset Colombian Decaf" src="images/orange-sunset.jpg" />
       <div class="body">
         <p class="brand">SL.OW Coffee Roasters</p>
         <h2>Orange Sunset · Colombian Decaf</h2>
@@ -363,7 +473,7 @@
 
     <div class="card-wrap">
     <article class="card" data-category="Kitchen" data-tags="pump, kettle, water, jug, hose">
-      <img class="shot" alt="PlusRoc 12V food-grade water transfer pump kit" src="images/plusroc.jpg" />
+      <img class="shot" loading="lazy" decoding="async" alt="PlusRoc 12V food-grade water transfer pump kit" src="images/plusroc.jpg" />
       <div class="body">
         <p class="brand">PlusRoc</p>
         <h2>DIY 12V Jug Pump Kit (kettle hose)</h2>
@@ -381,7 +491,7 @@
 
     <div class="card-wrap">
     <article class="card" data-category="Tools" data-tags="hobby knife, cutter, blades, hozo, mat">
-      <img class="shot" alt="HOZO Hobby Knife" src="images/hozo.jpg" />
+      <img class="shot" loading="lazy" decoding="async" alt="HOZO Hobby Knife" src="images/hozo.jpg" />
       <div class="body">
         <p class="brand">HOZO Design</p>
         <h2>HOZO Hobby Knife</h2>
@@ -400,7 +510,7 @@
 
     <div class="card-wrap">
     <article class="card" id="sunshade-card" data-category="Car" data-tags="tundra, truck, toyota, sunshade, weathertech, windshield">
-      <img class="shot" alt="WeatherTech SunShade windshield sun shade" src="images/weathertech-sunshade.jpg" />
+      <img class="shot" loading="lazy" decoding="async" alt="WeatherTech SunShade windshield sun shade" src="images/weathertech-sunshade.jpg" />
       <div class="body">
         <p class="brand">WeatherTech</p>
         <div class="opt-toggle" role="group" aria-label="Choose SunShade option">
@@ -448,7 +558,7 @@
 
     <div class="card-wrap">
     <article class="card" data-category="Grooming" data-tags="shaver, razor, foil, braun">
-      <img class="shot" alt="Braun Series 9 PRO+ 9677cc Electric Foil Shaver" src="images/braun-9677cc.jpg" />
+      <img class="shot" loading="lazy" decoding="async" alt="Braun Series 9 PRO+ 9677cc Electric Foil Shaver" src="images/braun-9677cc.jpg" />
       <div class="body">
         <span class="tag">Nice option</span>
         <p class="brand">Braun</p>
@@ -466,7 +576,7 @@
 
     <div class="card-wrap">
     <article class="card" data-category="Grooming" data-tags="shaver, razor, laifen, trimmer">
-      <img class="shot" alt="Laifen T1 Pro Electric Shaver" src="images/laifen-t1-pro.jpg" />
+      <img class="shot" loading="lazy" decoding="async" alt="Laifen T1 Pro Electric Shaver" src="images/laifen-t1-pro.jpg" />
       <div class="body">
         <span class="tag">Cheaper option</span>
         <p class="brand">Laifen</p>
@@ -484,7 +594,7 @@
 
     <div class="card-wrap">
     <article class="card" data-category="Kitchen" data-tags="strainer, colander, cooking">
-      <img class="shot" alt="Rösle 16024 Perforated Colander" src="images/rosle-16024.jpg" />
+      <img class="shot" loading="lazy" decoding="async" alt="Rösle 16024 Perforated Colander" src="images/rosle-16024.jpg" />
       <div class="body">
         <span class="tag">Nice option</span>
         <p class="brand">Rösle</p>
@@ -502,7 +612,7 @@
 
     <div class="card-wrap">
     <article class="card" data-category="Kitchen" data-tags="strainer, colander, cooking">
-      <img class="shot" alt="RSVP Endurance PUNCH-5 Pierced Colander" src="images/rsvp-punch5.jpg" />
+      <img class="shot" loading="lazy" decoding="async" alt="RSVP Endurance PUNCH-5 Pierced Colander" src="images/rsvp-punch5.jpg" />
       <div class="body">
         <span class="tag">Cheaper option</span>
         <p class="brand">RSVP International</p>
@@ -520,7 +630,7 @@
 
     <div class="card-wrap">
     <article class="card" data-category="Kitchen" data-tags="spoon, kunz, cooking, chef">
-      <img class="shot" alt="JB Prince Gray Kunz 2 Piece Spoon Set with Roll" src="images/jbprince-kunz.jpg" />
+      <img class="shot" loading="lazy" decoding="async" alt="JB Prince Gray Kunz 2 Piece Spoon Set with Roll" src="images/jbprince-kunz.jpg" />
       <div class="body">
         <span class="tag">Nice option</span>
         <p class="brand">JB Prince</p>
@@ -538,7 +648,7 @@
 
     <div class="card-wrap">
     <article class="card" data-category="Kitchen" data-tags="spoon, kunz, cooking, chef">
-      <img class="shot" alt="Loeff &amp; Lee Kunz-Style Chef Spoons, Set of 2" src="images/loeff-lee-kunz.jpg" />
+      <img class="shot" loading="lazy" decoding="async" alt="Loeff &amp; Lee Kunz-Style Chef Spoons, Set of 2" src="images/loeff-lee-kunz.jpg" />
       <div class="body">
         <span class="tag">Cheaper option</span>
         <p class="brand">Loeff &amp; Lee</p>
@@ -556,7 +666,7 @@
 
     <div class="card-wrap">
     <article class="card" data-category="Coffee" data-tags="bottle, cup, coffee, travel, kitchen">
-      <img class="shot" alt="Bottlecup 2-in-1 bottle and coffee cup" src="images/bottlecup.jpg" />
+      <img class="shot" loading="lazy" decoding="async" alt="Bottlecup 2-in-1 bottle and coffee cup" src="images/bottlecup.jpg" />
       <div class="body">
         <p class="brand">Bottlecup</p>
         <h2>Bottlecup 2-in-1 Bottle + Coffee Cup</h2>
@@ -573,7 +683,7 @@
 
     <div class="card-wrap">
     <article class="card" data-category="Kitchen" data-tags="bowl, strainer, cooking, yanagi">
-      <img class="shot" alt="Sori Yanagi mixing bowl and punching strainer set" src="images/sori-yanagi-bowl-strainer.jpg" />
+      <img class="shot" loading="lazy" decoding="async" alt="Sori Yanagi mixing bowl and punching strainer set" src="images/sori-yanagi-bowl-strainer.jpg" />
       <div class="body">
         <p class="brand">Sori Yanagi</p>
         <h2>Mixing Bowl &amp; Punching Strainer Set</h2>
@@ -590,7 +700,7 @@
 
     <div class="card-wrap">
     <article class="card" data-category="Outdoors" data-tags="campfire, camping, propane, fire">
-      <img class="shot" alt="Happy Caveman Campfire portable propane fire" src="images/happy-caveman-campfire.jpg" />
+      <img class="shot" loading="lazy" decoding="async" alt="Happy Caveman Campfire portable propane fire" src="images/happy-caveman-campfire.jpg" />
       <div class="body">
         <p class="brand">Happy Caveman</p>
         <h2>Happy Caveman Campfire</h2>
@@ -607,7 +717,7 @@
 
     <div class="card-wrap">
     <article class="card" data-category="Home" data-tags="lamp, light, shade, home">
-      <img class="shot" alt="Paul Cocksedge Shade lamp" src="images/cocksedge-shade-mini.jpg" />
+      <img class="shot" loading="lazy" decoding="async" alt="Paul Cocksedge Shade lamp" src="images/cocksedge-shade-mini.jpg" />
       <div class="body">
         <p class="brand">Paul Cocksedge Studio</p>
         <h2>Shade Mini Lamp</h2>
@@ -624,7 +734,7 @@
 
     <div class="card-wrap">
     <article class="card" data-category="Tools" data-tags="bit, screw, magnetic, drill, driver">
-      <img class="shot" alt="Norske magnetic bit holder with screw guide sleeve" src="images/magnetic-bit-sleeve.jpg" />
+      <img class="shot" loading="lazy" decoding="async" alt="Norske magnetic bit holder with screw guide sleeve" src="images/magnetic-bit-sleeve.jpg" />
       <div class="body">
         <p class="brand">Norske</p>
         <h2>Magnetic Screw-Lock Bit Sleeve</h2>
@@ -641,7 +751,7 @@
 
     <div class="card-wrap">
     <article class="card" data-category="Tea" data-tags="tea, gaiwan, gongfu, koi, teaware, teapot">
-      <img class="shot" alt="McDonald's Zhongshan and Zhuhai limited koi tea set in its octagonal gift box" src="images/mcdonalds-koi-tea-set.jpg" />
+      <img class="shot" loading="lazy" decoding="async" alt="McDonald's Zhongshan and Zhuhai limited koi tea set in its octagonal gift box" src="images/mcdonalds-koi-tea-set.jpg" />
       <div class="body">
         <p class="brand">McDonald&#39;s China (Zhongshan &amp; Zhuhai limited)</p>
         <h2>Koi Gaiwan Tea Set Gift Box</h2>
@@ -658,7 +768,7 @@
 
     <div class="card-wrap">
     <article class="card" data-category="Tools" data-tags="ruler, caliper, measuring, desk">
-      <img class="shot" alt="Craighill Metrolog aluminum telescoping desk ruler" src="images/craighill-metrolog-ruler.jpg" />
+      <img class="shot" loading="lazy" decoding="async" alt="Craighill Metrolog aluminum telescoping desk ruler" src="images/craighill-metrolog-ruler.jpg" />
       <div class="body">
         <p class="brand">Craighill</p>
         <h2>Metrolog Ruler</h2>
@@ -675,7 +785,7 @@
 
     <div class="card-wrap">
     <article class="card" data-category="Kitchen" data-tags="hot sauce, peppers, spicy, hot salt, chili, grinder">
-      <img class="shot" alt="Firecracker Farm Double Barrel stainless steel push grinders with hot salt" src="images/firecracker-double-barrel.jpg" />
+      <img class="shot" loading="lazy" decoding="async" alt="Firecracker Farm Double Barrel stainless steel push grinders with hot salt" src="images/firecracker-double-barrel.jpg" />
       <div class="body">
         <p class="brand">Firecracker Farm</p>
         <h2>Double Barrel Bundle</h2>
@@ -692,7 +802,7 @@
 
     <div class="card-wrap">
     <article class="card" data-category="Tech" data-tags="ssd, storage, games, usb4, drive, portable">
-      <img class="shot" alt="Samsung 1TB P7 USB4 Portable SSD" src="images/samsung-p7-1tb.jpg" />
+      <img class="shot" loading="lazy" decoding="async" alt="Samsung 1TB P7 USB4 Portable SSD" src="images/samsung-p7-1tb.jpg" />
       <div class="body">
         <p class="brand">Samsung</p>
         <h2>P7 1TB USB4 Portable SSD</h2>
@@ -711,7 +821,7 @@
 
     <div class="card-wrap">
     <article class="card" data-category="Tools" data-tags="klein, knect, socket, ratchet, impact, tools, bits, screwdriver, modbox, wrench">
-      <img class="shot" alt="Klein Tools Essential Klein KNECT Set" src="images/klein-knect-essential.jpg" />
+      <img class="shot" loading="lazy" decoding="async" alt="Klein Tools Essential Klein KNECT Set" src="images/klein-knect-essential.jpg" />
       <div class="body">
         <p class="brand">Klein Tools</p>
         <h2>Essential Klein KNECT Set</h2>
@@ -857,7 +967,7 @@
       art.setAttribute('data-tags', (item.tags || []).join(', '));
       var img = '';
       if (item.image) {
-        img = '<img class="shot" alt="' + escapeHtml(item.name) + '" src="' + escapeHtml(item.image) + '" />';
+        img = '<img class="shot" loading="lazy" decoding="async" alt="' + escapeHtml(item.name) + '" src="' + escapeHtml(item.image) + '" />';
       }
       var link = '';
       if (item.link) {
@@ -1014,8 +1124,11 @@
     ctx.globalAlpha = 1;
     raf = requestAnimationFrame(frame);
   }
+  function allowed() {
+    return !reduce.matches && !document.documentElement.classList.contains('in-world');
+  }
   function start() {
-    if (running || reduce.matches) return;
+    if (running || !allowed()) return;
     running = true;
     resize();
     raf = requestAnimationFrame(frame);
@@ -1031,14 +1144,18 @@
       running = false;
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
-    } else if (!reduce.matches && !running) {
+    } else if (allowed() && !running) {
       running = true;
       raf = requestAnimationFrame(frame);
     }
   }
-  if (!reduce.matches) start();
+  if (allowed()) start();
+  document.addEventListener('viewchange', function () {
+    if (allowed()) start();
+    else stop();
+  });
   window.addEventListener('resize', function () {
-    if (!reduce.matches) resize();
+    if (allowed()) resize();
   }, { passive: true });
   document.addEventListener('visibilitychange', onVis);
   if (reduce.addEventListener) {

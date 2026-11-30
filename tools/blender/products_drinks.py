@@ -137,14 +137,14 @@ def koi_set():
     def lifted(px, out, size):
         return save(saturated(src.crop(px).resize(size, Image.LANCZOS)), out)
 
-    koi = mat("koi", rough=0.2, alpha=0.99, image=lifted((120, 486, 226, 586), "koi", (424, 400)))
-    scene = mat("koi_scene", rough=0.2, alpha=0.99, image=lifted((338, 632, 530, 806), "koi_scene", (768, 696)))
+    koi = mat("koi", rough=0.2, alpha=0.99, image=lifted((120, 486, 226, 586), "koi", (212, 200)))
+    scene = mat("koi_scene", rough=0.2, alpha=0.99, image=lifted((338, 632, 530, 806), "koi_scene", (384, 348)))
     parts = []
     bowl = [(0.0, .0060), (.0165, .0060), (.0170, 0), (.0200, 0), (.0205, .0065)]
     side = smooth_path([(.0205, .0065), (.0300, .0130), (.0370, .0260), (.0400, .0400), (.0430, .0500),
                         (.0475, .0565)], 4)
     inner = [(max(0, r - .0020), z + .0012) for r, z in reversed(side[2:])]
-    parts.append(lathe("gaiwan", bowl + side[1:] + [(.0472, .0575)] + inner + [(0, .0095)], china, 48, 60))
+    parts.append(lathe("gaiwan", bowl + side[1:] + [(.0472, .0575)] + inner + [(0, .0095)], china, 40, 60))
     parts.append(lathe("rim", [(.0462, .0572), (.0476, .0572), (.0477, .0564)], yellow, 64))
     parts.append(profile_decal("scene", side, .0095, .0530, .060, scene, -90, 0.00012, 20, 14))
     lid = smooth_path([(.0412, .0530), (.0405, .0570), (.0340, .0650), (.0220, .0700), (.0125, .0720)], 5)
@@ -158,7 +158,7 @@ def koi_set():
     move_all(g, loc=(-0.030, -0.035, 0))
     parts = g
 
-    n, prof = 40, smooth_path([(.0265, 0), (.0275, .012), (.0290, .040), (.0320, .064), (.0385, .088)], 4)
+    n, prof = 32, smooth_path([(.0265, 0), (.0275, .012), (.0290, .040), (.0320, .064), (.0385, .088)], 4)
     rings = []
     for r, z in prof:
         ring = []
@@ -176,7 +176,7 @@ def koi_set():
     for x, y in ((-0.110, -0.092), (-0.036, -0.118), (0.040, -0.114), (0.112, -0.086)):
         inn = [(max(0, r - .0016), z + .0012) for r, z in reversed(cup_side)]
         c = [lathe("cup", [(0, .004), (.0105, .004), (.0110, 0), (.0132, 0), (.0135, .0045)] + cup_side[1:]
-                   + [(.0308, .0308)] + inn + [(0, .0058)], china, 32, 60),
+                   + [(.0308, .0308)] + inn + [(0, .0058)], china, 24, 60),
              lathe("crim", [(.0300, .0306), (.0313, .0306), (.0314, .0298)], yellow, 32)]
         c.append(quad("koi", .0225, .0212, koi, (0, 0, .0072)))
         parts += move_all(c, loc=(x, y, 0))
