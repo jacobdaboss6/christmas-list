@@ -268,26 +268,33 @@ class World {
     };
   }
 
-  // Frame the gifts that are here, without getting so close that the place is lost.
+  // Frame the gifts that are here. Measures where every corner of every gift appears from this
+  // camera angle, so there is no wasted space and nothing is cut off.
   placePose(place) {
-    const box = new Box3();
-    for (const gift of place.gifts) {
-      const bounds = this.stage.boundsOf(gift);
-      if (bounds) box.union(bounds);
-    }
-    if (box.isEmpty()) {
+    const boxes = place.gifts.map((gift) => this.stage.boundsOf(gift)).filter(Boolean);
+    if (!boxes.length) {
       return this.framePose(place.target, place.az, place.el, place.width * (this.portrait ? 0.86 : 1), place.width * 0.52);
     }
-    const size = box.getSize(new Vector3());
-    const center = box.getCenter(new Vector3());
     const a = degToRad(place.az);
     const e = degToRad(place.el);
-    const span = Math.abs(size.x * Math.cos(a)) + Math.abs(size.z * Math.sin(a));
-    const deep = Math.abs(size.x * Math.sin(a)) + Math.abs(size.z * Math.cos(a));
-    const tall = size.y * Math.cos(e) + deep * Math.sin(e);
-    const width = Math.max(span * 1.12, place.width * 0.5);
-    const target = new Vector3(...place.target).lerp(center, 0.8);
-    return this.framePose(target.toArray(), place.az, place.el, width, Math.max(tall * 1.12, width * 0.45));
+    const right = new Vector3(Math.cos(a), 0, -Math.sin(a));
+    const up = new Vector3(-Math.sin(a) * Math.sin(e), Math.cos(e), -Math.cos(a) * Math.sin(e));
+    const origin = boxes[0].getCenter(new Vector3());
+    const corner = new Vector3();
+    let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
+    for (const { min, max } of boxes) {
+      for (let i = 0; i < 8; i++) {
+        corner.set(i & 1 ? max.x : min.x, i & 2 ? max.y : min.y, i & 4 ? max.z : min.z).sub(origin);
+        x0 = Math.min(x0, corner.dot(right));
+        x1 = Math.max(x1, corner.dot(right));
+        y0 = Math.min(y0, corner.dot(up));
+        y1 = Math.max(y1, corner.dot(up));
+      }
+    }
+    const target = origin.addScaledVector(right, (x0 + x1) / 2).addScaledVector(up, (y0 + y1) / 2);
+    // Closer parts look bigger than this flat measurement, so leave a margin. Small groups keep some room around them.
+    const width = Math.max((x1 - x0) * 1.14, place.width * 0.5);
+    return this.framePose(target.toArray(), place.az, place.el, width, Math.max((y1 - y0) * 1.14, width * 0.3));
   }
 
   pose() {

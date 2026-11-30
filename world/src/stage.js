@@ -15,6 +15,10 @@ const ZONE_OF = {
   tree: 'home', tools: 'work', printing: 'work', car: 'car', outdoors: 'shore', fishing: 'shore',
 };
 const OPEN_AIR = new Set(['outdoors', 'fishing', 'car']);
+// Glossy metal that was photographed under tall, narrow studio lights, which give it bright vertical
+// highlights. Each entry is [degrees from the camera, half width in degrees, brightness].
+const STUDIO = new Set(['firecracker-double-barrel', 'braun-9677cc']);
+const STRIPS = [[-62, 9, 6.5], [74, 6, 3.6]];
 const DUSK = 0x16202f;
 
 // The baked textures use Blender's AgX look with extra contrast. Live products get a close match.
@@ -318,16 +322,16 @@ export class Stage {
 
   environment(place) {
     if (!this.envs.has(place)) {
-      this.envs.set(place, this.decodeEnvironment(`${ASSETS}env/${place}.webp`, OPEN_AIR.has(place) ? 0.7 : 0.14).catch(() => null));
+      this.envs.set(place, this.decodeEnvironment(place, OPEN_AIR.has(place) ? 0.7 : 0.14).catch(() => null));
     }
     return this.envs.get(place);
   }
 
   // The lamps are very warm, which would turn steel into brass. Like a camera's white balance, this
   // keeps only some of the colour (`tint`) and lifts the darkest reflections a little.
-  async decodeEnvironment(url, tint) {
+  async decodeEnvironment(place, tint) {
     const image = new Image();
-    image.src = url;
+    image.src = `${ASSETS}env/${place}.webp`;
     await image.decode();
     const { naturalWidth: w, naturalHeight: h } = image;
     const canvas = document.createElement('canvas');
@@ -356,17 +360,54 @@ export class Stage {
         data[to + 3] = one;
       }
     }
+    await this.calm();
+    const target = this.filterEnvironment(data, w, h);
+    if (Object.entries(this.layout.items).some(([id, spot]) => spot.place === place && STUDIO.has(id))) {
+      target.studio = this.filterEnvironment(this.addStrips(data, w, h, this.layout.places[place].az), w, h);
+      const free = target.dispose.bind(target);
+      target.dispose = () => {
+        target.studio.dispose();
+        free();
+      };
+    }
+    // Like a camera's exposure: brighten gifts in dim corners, and leave well-lit ones alone.
+    target.boost = MathUtils.clamp((0.5 * w * h) / total, 1.1, 2.3);
+    return target;
+  }
+
+  filterEnvironment(data, w, h) {
     const map = new DataTexture(data, w, h, RGBAFormat, HalfFloatType);
     map.mapping = EquirectangularReflectionMapping;
     map.colorSpace = LinearSRGBColorSpace;
     map.minFilter = map.magFilter = LinearFilter;
     map.needsUpdate = true;
-    await this.calm();
     const target = this.pmrem.fromEquirectangular(map);
     map.dispose();
-    // Like a camera's exposure: brighten gifts in dim corners, and leave well-lit ones alone.
-    target.boost = MathUtils.clamp((0.5 * w * h) / total, 1.1, 2.3);
     return target;
+  }
+
+  // Add tall, soft lights on either side of the camera to a copy of the room's reflections.
+  addStrips(data, w, h, cameraAz) {
+    const lit = data.slice();
+    for (let x = 0; x < w; x++) {
+      const angle = ((x + 0.5) / w - 0.5) * 360;
+      for (const [offset, half, power] of STRIPS) {
+        const a = ((cameraAz + offset) * Math.PI) / 180;
+        const at = (Math.atan2(Math.cos(a), Math.sin(a)) * 180) / Math.PI;
+        const away = Math.abs(((angle - at + 540) % 360) - 180);
+        const across = 1 - MathUtils.smoothstep(away, half * 0.6, half * 1.5);
+        if (across <= 0) continue;
+        for (let y = 0; y < h; y++) {
+          const up = ((y + 0.5) / h - 0.5) * 180;
+          const tall = MathUtils.smoothstep(up, -40, -24) * (1 - MathUtils.smoothstep(up, 48, 66));
+          const add = power * across * tall;
+          if (add <= 0) continue;
+          const to = (y * w + x) * 4;
+          for (let c = 0; c < 3; c++) lit[to + c] = DataUtils.toHalfFloat(DataUtils.fromHalfFloat(data[to + c]) + add);
+        }
+      }
+    }
+    return lit;
   }
 
   // Smooth scenery (stone, glaze, paint) gets a thin layer of live reflection over the baked light.
@@ -403,7 +444,7 @@ export class Stage {
     if (item.spot) {
       const { scene } = await this.gltf.loadAsync(`${ASSETS}items/${item.id}.glb`);
       if (!this.recent.includes(item.place)) return;
-      this.finish(scene, env);
+      this.finish(scene, env, STUDIO.has(item.id) && env?.studio);
       group.add(scene);
       group.position.fromArray(item.spot.pos);
       group.rotation.y = (item.spot.turn * Math.PI) / 180;
@@ -423,11 +464,12 @@ export class Stage {
     this.onChange();
   }
 
-  finish(scene, env) {
+  finish(scene, env, studio) {
     scene.traverse((node) => {
       if (!node.isMesh) return;
       const material = node.material;
-      material.envMap = env?.texture || null;
+      // Only bare metal gets the studio lights. They would wash out salt, printing and plastic.
+      material.envMap = (studio && material.metalness > 0.5 ? studio : env)?.texture || null;
       material.envMapIntensity = env?.boost || 1;
       material.fog = false;
       if (material.emissiveIntensity > 1) material.emissiveIntensity *= 0.6;

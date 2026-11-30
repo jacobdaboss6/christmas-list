@@ -243,7 +243,7 @@ def sect(stations, n=40):
 
 def braun():
     """Braun Series 9 PRO+ with its SmartCare center, cartridge and PowerCase."""
-    body_m = mat("braun_body", "#6d717b", 0.9, 0.3)
+    body_m = mat("braun_body", "#8d929d", 1, 0.2)
     black = mat("braun_black", "#0d0e10", rough=0.22, coat=0.4)
     satin, gold = steel("satin"), mat("trim_gold", "#cba75a", 1, 0.3)
     st = [(0.000, .0130, .0100, 0, 2.6), (0.002, .0165, .0130, 0, 2.6), (0.012, .0190, .0150, 0, 2.7),

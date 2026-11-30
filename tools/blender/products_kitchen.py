@@ -282,7 +282,7 @@ def loeff():
 # ---------------------------------------------------------------- grinders
 
 def grinder(label_img, salt, seed):
-    m, poly = steel("brushed"), steel("satin")
+    m, poly = mat("grinder_steel", "#dedcd8", 1, 0.27), mat("grinder_cap", "#e2e0dc", 1, 0.18)
     k = 0.172 / 518
     R = 33.5 * k
     parts = [lathe("base", [(0, 0), (40 * k, 0), (42 * k, 2 * k), (42 * k, 113 * k), (40.5 * k, 116 * k),
