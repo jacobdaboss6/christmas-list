@@ -101,9 +101,10 @@ def rosle():
     parts = [punched_band("holes", lambda u, v: (at(z0 + (z1 - z0) * v) * math.cos(2 * math.pi * u),
                                                  at(z0 + (z1 - z0) * v) * math.sin(2 * math.pi * u),
                                                  z0 + (z1 - z0) * v), 56, 5, 0.0017, sheet)]
-    upper = [(at(z1), z1), (at(0.08), 0.08), (R, H), (R + 0.0015, H + 0.0012), (R + 0.007, H + 0.0018),
-             (R + 0.0078, H + 0.0008), (R + 0.007, H - 0.0002), (R + 0.001, H - 0.001),
-             (R - 0.0012, H - 0.004), (at(0.08) - 0.001, 0.08), (at(z1) - 0.0008, z1)]
+    # Up the outside, out along the underside of the rim, back over its top, then down the inside.
+    upper = [(at(z1), z1), (at(0.08), 0.08), (R, H - 0.002), (R + 0.001, H - 0.001), (R + 0.007, H - 0.0002),
+             (R + 0.0078, H + 0.0008), (R + 0.007, H + 0.0018), (R + 0.0015, H + 0.0012),
+             (R - 0.0005, H - 0.0005), (R - 0.0014, H - 0.004), (at(0.08) - 0.001, 0.08), (at(z1) - 0.0008, z1)]
     parts.append(lathe("wall", upper, m, 80))
     base = [(0, 0.0012)] + [(x, 0.0012) for x in (0.02, 0.04, 0.06, r - 0.012)]
     fillet = arc_pts(r - 0.010, 0.0112, 0.010, -90, -10, 6)
@@ -150,9 +151,10 @@ def rsvp():
     prof = [(a, z + lift) for a, z in hemi(R, H)]
     b = lathe("bowl", prof, perforated_mat("rsvp_perf", 0.58), 72, angle=70)
     bowl_uv(b, prof, 0.0036)
-    rim = [(R - 0.001, H + lift - 0.010), (R + 0.0012, H + lift - 0.010), (R + 0.0015, H + lift - 0.001)]
-    rim += arc_pts(R + 0.0035, H + lift, 0.0032, 200, -90, 10)
-    parts = [b, lathe("rim", rim, m, 96, angle=60)]
+    top = H + lift
+    band = [(R - 0.0012, top - 0.010), (R + 0.0012, top - 0.010), (R + 0.0015, top), (R - 0.0008, top)]
+    roll = arc_pts(R + 0.0030, top, 0.0032, 0, 360, 12)
+    parts = [b, lathe("rim", band, m, 72), lathe("roll", roll, m, 96, angle=60)]
     foot = [(0.056, lift + 0.011), (0.058, lift + 0.004), (0.063, 0.010), (0.072, 0.003), (0.0745, 0.0012),
             (0.0742, 0), (0.0715, 0.0008), (0.062, 0.0075), (0.0565, lift), (0.054, lift + 0.010)]
     parts.append(lathe("foot", foot, poly, 72))
@@ -173,8 +175,8 @@ def yanagi():
     out, rim_m = steel("brushed"), steel("satin")
     R, H = 0.080, 0.078
     outer = hemi(R, H, 22, 2.25)
-    lip = [(R + 0.0015, H + 0.0007), (R + 0.0085, H + 0.0012), (R + 0.0095, H + 0.0004),
-           (R + 0.0085, H - 0.0004), (R + 0.0005, H - 0.0008)]
+    lip = [(R + 0.0005, H + 0.0001), (R + 0.0085, H + 0.0003), (R + 0.0095, H + 0.0009),
+           (R + 0.0085, H + 0.0015), (R + 0.0010, H + 0.0012)]
     inner = [(max(0, a - 0.001), z + 0.001) for a, z in reversed(outer[:-1])]
     parts = [lathe("bowl", outer + lip + [(R - 0.001, H - 0.002)] + inner, out, 80, angle=50)]
     r2, h2 = 0.0765, 0.070
@@ -182,8 +184,8 @@ def yanagi():
     s = lathe("strainer", prof, perforated_mat("yanagi_perf", 0.60, (186, 189, 189)), 72, angle=70)
     bowl_uv(s, prof, 0.0031)
     z = h2 + 0.007
-    band = [(r2, z), (r2 + 0.0006, z + 0.0020), (R + 0.0015, H + 0.0024), (R + 0.0088, H + 0.0026),
-            (R + 0.0096, H + 0.0019), (R + 0.0088, H + 0.0013)]
+    band = [(r2 + 0.0006, z), (r2 + 0.0014, z + 0.0014), (R + 0.0015, H + 0.0016), (R + 0.0088, H + 0.0017),
+            (R + 0.0096, H + 0.0022), (R + 0.0088, H + 0.0027), (R + 0.0012, H + 0.0026), (r2, z + 0.0024), (r2, z)]
     parts += [s, lathe("strainer_rim", band, rim_m, 80)]
     return parts
 

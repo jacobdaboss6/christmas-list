@@ -830,8 +830,8 @@ def boat(Z):
     out = [[(-w, y, t), (-w * .86, y, b), (0, y, b - .02), (w * .86, y, b), (w, y, t)] for y, w, b, t in st]
     inn = [[(-w + .03, y, t), (-w * .84, y, b + .04), (0, y, b + .03), (w * .84, y, b + .04), (w - .03, y, t)]
            for y, w, b, t in st]
-    parts = [loft("hull", out, hull, cap=False, closed=False, angle=40),
-             loft("hull_in", [r[::-1] for r in inn], inside, cap=False, closed=False, angle=40)]
+    parts = [loft("hull", [r[::-1] for r in out], hull, cap=False, closed=False, angle=40),
+             loft("hull_in", inn, inside, cap=False, closed=False, angle=40)]
     tr = [(-.64, 0, .52), (.64, 0, .52), (.55, 0, .05), (0, 0, .03), (-.55, 0, .05)]
     faces = [(4, 3, 2, 1, 0), (5, 6, 7, 8, 9)] + [(i, (i + 1) % 5, 5 + (i + 1) % 5, 5 + i) for i in range(5)]
     parts.append(mesh_obj("transom", tr + [(x, y + .04, z) for x, y, z in tr], faces, hull, smooth=False))

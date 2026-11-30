@@ -51,6 +51,7 @@ def campfire():
     parts.append(col)
     parts.append(lathe("top", [(rad * .80, H1 - .002), (rad * 1.07, H1), (rad * 1.07, H1 + .004), (rad * .8, H1 + .004)],
                        dark, 40))
+    parts.append(cyl("cap", rad * .86, .003, (0, 0, H1 - .004), dark, 40))
     parts.append(cyl("burner", .030, .030, (0, 0, .288), dark, 40, .002))
     sq = lambda s, zz: [(x, y, zz) for x, y in rrect(s, s, .004, 3)]
     parts.append(loft("post", [sq(.054, .105), sq(.054, .300), sq(.050, .300), sq(.050, .110)], z, cap=False, angle=30))

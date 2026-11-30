@@ -14,6 +14,7 @@ const ZONE_OF = {
   kitchen: 'kitchen', coffee: 'kitchen', tea: 'kitchen', grooming: 'home', tech: 'home', home: 'home', books: 'home',
   tree: 'home', tools: 'work', printing: 'work', car: 'car', outdoors: 'shore', fishing: 'shore',
 };
+const OPEN_AIR = new Set(['outdoors', 'fishing', 'car']);
 const DUSK = 0x16202f;
 
 // The baked textures use Blender's AgX look with extra contrast. Live products get a close match.
@@ -316,12 +317,14 @@ export class Stage {
 
   environment(place) {
     if (!this.envs.has(place)) {
-      this.envs.set(place, this.decodeEnvironment(`${ASSETS}env/${place}.webp`).catch(() => null));
+      this.envs.set(place, this.decodeEnvironment(`${ASSETS}env/${place}.webp`, OPEN_AIR.has(place) ? 0.75 : 0.4).catch(() => null));
     }
     return this.envs.get(place);
   }
 
-  async decodeEnvironment(url) {
+  // The lamps are very warm, which would turn steel into brass. Like a camera's white balance, this
+  // keeps only some of the colour (`tint`) and lifts the darkest reflections a little.
+  async decodeEnvironment(url, tint) {
     const image = new Image();
     image.src = url;
     await image.decode();
@@ -334,8 +337,8 @@ export class Stage {
     const bytes = context.getImageData(0, 0, w, h).data;
     // Undo the log encoding from bake.py.
     const top = Math.log2(1 + this.layout.envMax * 16);
-    const table = new Uint16Array(256);
-    for (let i = 0; i < 256; i++) table[i] = DataUtils.toHalfFloat((2 ** ((i / 255) * top) - 1) / 16);
+    const table = new Float32Array(256);
+    for (let i = 0; i < 256; i++) table[i] = (2 ** ((i / 255) * top) - 1) / 16;
     const one = DataUtils.toHalfFloat(1);
     const data = new Uint16Array(w * h * 4);
     // Blender centres the picture on -Z. Three.js expects +X, and stores rows from the bottom up.
@@ -343,7 +346,10 @@ export class Stage {
       for (let x = 0; x < w; x++) {
         const from = (y * w + x) * 4;
         const to = ((h - 1 - y) * w + ((x - w / 4 + w) % w)) * 4;
-        for (let c = 0; c < 3; c++) data[to + c] = table[bytes[from + c]];
+        const luma = table[bytes[from]] * 0.2126 + table[bytes[from + 1]] * 0.7152 + table[bytes[from + 2]] * 0.0722;
+        for (let c = 0; c < 3; c++) {
+          data[to + c] = DataUtils.toHalfFloat((luma + (table[bytes[from + c]] - luma) * tint) * 1.3 + 0.05);
+        }
         data[to + 3] = one;
       }
     }

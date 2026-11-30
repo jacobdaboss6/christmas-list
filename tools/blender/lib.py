@@ -172,10 +172,17 @@ def apply(o):
 def normals(o):
     bm = bmesh.new()
     bm.from_mesh(o.data)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    face_out(bm)
     bm.to_mesh(o.data)
     bm.free()
     return o
+
+
+def face_out(bm):
+    """Point faces outward. A sealed shape with negative volume is inside out, so flip it."""
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if bm.faces and all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
 
 
 def bevel(o, width, segs=2, angle=30):
@@ -313,10 +320,22 @@ def lathe(name, profile, material=None, segs=48, angle=32, arc=360, start=0):
                     f.append(v)
             if len(f) >= 3:
                 faces.append(f)
-    o = mesh_obj(name, verts, faces, material, smooth=False)
-    if full:
-        normals(o)
-    return shade(o, angle)
+    if inward(profile):
+        faces = [tuple(reversed(f)) for f in faces]
+    return shade(mesh_obj(name, verts, faces, material, smooth=False), angle)
+
+
+def inward(profile):
+    """Would these lathe faces point inward? Blender guesses wrong on thin open shapes, so work it out.
+
+    Faces point out when the profile runs anticlockwise: up the outside and down the inside.
+    """
+    area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(profile, [*profile[1:], profile[0]])) / 2
+    span = max(max(p[i] for p in profile) - min(p[i] for p in profile) for i in (0, 1))
+    if abs(area) > span * span * 1e-4:
+        return area < 0
+    rise, reach = profile[-1][1] - profile[0][1], profile[-1][0] - profile[0][0]
+    return rise < 0 if abs(rise) > abs(reach) else reach > 0  # straight walls face out, flat discs face up
 
 
 def arc_pts(cx, cy, r, a0, a1, n=8):
@@ -393,7 +412,7 @@ def weld(o, d=1e-6):
     bm = bmesh.new()
     bm.from_mesh(o.data)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=d)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    face_out(bm)
     bm.to_mesh(o.data)
     bm.free()
     return o
